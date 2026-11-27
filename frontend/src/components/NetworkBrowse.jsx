@@ -31,6 +31,7 @@ export const NETWORKS = [
         networkId: 3919,
         providerId: 2336,
         watchRegion: "IN",
+        originCountry: "IN",
         color: "#0C43B7",
         logo: "/networks/jiohotstar.png"
     },
@@ -40,6 +41,7 @@ export const NETWORKS = [
         networkId: 3025,
         providerId: 232,
         watchRegion: "IN",
+        originCountry: "IN",
         color: "#8230C6",
         logo: "/networks/zee5.png"
     },
@@ -49,6 +51,7 @@ export const NETWORKS = [
         networkId: 3426,
         providerId: 237,
         watchRegion: "IN",
+        originCountry: "IN",
         color: "#00A8E1",
         logo: "/networks/sonyliv.png"
     },
@@ -82,7 +85,7 @@ export const NETWORKS = [
     {
         id: "hbomax",
         name: "HBO Max",
-        networkId: 3186,
+        networkId: "49|3186",
         providerId: 1899,
         watchRegion: "US",
         color: "#9C27B0",
@@ -344,49 +347,73 @@ const NetworkBrowse = ({ openDetails, openWatch, onAddToList, onWatchTrailer, ac
         const fetchNetworkContent = async () => {
             try {
                 const today = new Date().toISOString().split("T")[0];
-                let combinedItems = [];
+                const region = selectedNetwork.watchRegion || "IN";
+                const otherProviders = NETWORKS
+                    .filter(n => n.providerId && n.providerId !== selectedNetwork.providerId)
+                    .map(n => n.providerId)
+                    .join("|");
 
-                // 1. Primary: Query using watch provider (for trending movies and shows actually streaming on this platform)
-                if (selectedNetwork.providerId) {
-                    const region = selectedNetwork.watchRegion || "IN";
-                    const [tvData, movieData] = await Promise.allSettled([
-                        tmdbFetch("/discover/tv", {
-                            with_watch_providers: selectedNetwork.providerId,
-                            watch_region: region,
+                const commonProviderParams = {
+                    with_watch_providers: selectedNetwork.providerId,
+                    without_watch_providers: otherProviders,
+                    watch_region: region,
+                    with_watch_monetization_types: "flatrate",
+                    sort_by: "popularity.desc",
+                    ...(selectedNetwork.originCountry ? { with_origin_country: selectedNetwork.originCountry } : {})
+                };
+
+                // 1. Fetch network-original TV shows (with_networks) and exclusive subscription movies (flatrate)
+                const [tvNetData, movieData] = await Promise.allSettled([
+                    selectedNetwork.networkId
+                        ? tmdbFetch("/discover/tv", {
+                            with_networks: selectedNetwork.networkId,
                             sort_by: "popularity.desc",
                             "first_air_date.lte": today,
                             include_null_first_air_dates: false
-                        }),
-                        tmdbFetch("/discover/movie", {
-                            with_watch_providers: selectedNetwork.providerId,
-                            watch_region: region,
-                            sort_by: "popularity.desc",
+                        })
+                        : Promise.resolve({ results: [] }),
+                    selectedNetwork.providerId
+                        ? tmdbFetch("/discover/movie", {
+                            ...commonProviderParams,
                             "primary_release_date.lte": today
                         })
-                    ]);
+                        : Promise.resolve({ results: [] })
+                ]);
 
-                    const tvResults = (tvData.status === "fulfilled" && tvData.value?.results)
-                        ? tvData.value.results.map(item => ({ ...item, media_type: "tv" }))
-                        : [];
-                    const movieResults = (movieData.status === "fulfilled" && movieData.value?.results)
-                        ? movieData.value.results.map(item => ({ ...item, media_type: "movie" }))
-                        : [];
+                let tvResults = (tvNetData.status === "fulfilled" && tvNetData.value?.results)
+                    ? tvNetData.value.results.map(item => ({ ...item, media_type: "tv" }))
+                    : [];
+                const movieResults = (movieData.status === "fulfilled" && movieData.value?.results)
+                    ? movieData.value.results.map(item => ({ ...item, media_type: "movie" }))
+                    : [];
 
-                    combinedItems = [...tvResults, ...movieResults]
-                        .filter(item => item.poster_path || item.backdrop_path)
-                        .sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
-                }
-
-                // 2. Fallback: If watch provider returned no items, fallback to with_networks
-                if (combinedItems.length === 0 && selectedNetwork.networkId) {
-                    const data = await tmdbFetch("/discover/tv", {
-                        with_networks: selectedNetwork.networkId,
-                        sort_by: "popularity.desc",
+                // 2. If with_networks has fewer than 5 TV shows (e.g. Zee5, Sony LIV), supplement with exclusive flatrate TV provider results
+                if (tvResults.length < 5 && selectedNetwork.providerId) {
+                    const tvProvData = await tmdbFetch("/discover/tv", {
+                        ...commonProviderParams,
                         "first_air_date.lte": today,
                         include_null_first_air_dates: false
-                    });
-                    combinedItems = (data?.results || []).map(item => ({ ...item, media_type: "tv" }));
+                    }).catch(() => null);
+
+                    if (tvProvData?.results?.length) {
+                        const existingIds = new Set(tvResults.map(item => item.id));
+                        const extraTv = tvProvData.results
+                            .filter(item => !existingIds.has(item.id))
+                            .map(item => ({ ...item, media_type: "tv" }));
+                        tvResults = [...tvResults, ...extraTv];
+                    }
                 }
+
+                const seen = new Set();
+                const combinedItems = [...tvResults, ...movieResults]
+                    .filter(item => {
+                        if (!item.poster_path && !item.backdrop_path) return false;
+                        const key = `${item.media_type}-${item.id}`;
+                        if (seen.has(key)) return false;
+                        seen.add(key);
+                        return true;
+                    })
+                    .sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
 
                 if (!isMounted) return;
                 setNetworkItems(combinedItems);
