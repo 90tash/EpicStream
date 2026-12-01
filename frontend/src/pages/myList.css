@@ -1,6 +1,5 @@
 .my-list-page {
     min-height: 100vh;
-    background: transparent;
     color: var(--text);
     display: flex;
     flex-direction: column;
@@ -8,11 +7,6 @@
 
 .my-list-empty {
     flex: 1;
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    min-height: 100vh;
-    padding: clamp(92px, 8vw, 110px) clamp(20px, 4vw, 48px) 32px;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -38,19 +32,6 @@
     text-align: left;
 }
 
-.my-list-empty-header h1 {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    margin: 0;
-    font-size: clamp(26px, 3vw, 32px);
-    line-height: 1.02;
-    font-weight: 700;
-    letter-spacing: 0;
-}
-
-
 .my-list-empty-header p {
     margin: 0;
     color: var(--accent);
@@ -60,20 +41,23 @@
 }
 
 .my-list-empty-state {
-    flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding-top: 0;
-    padding-bottom: 60px;
+    min-height: clamp(420px, 60svh, 620px);
+    padding: 28px 0 48px;
 }
 
-.my-list-empty-state svg {
-    color: rgba(246, 247, 251, 0.46);
-    width: 40px;
-    height: 40px;
-    margin-bottom: 10px;
+.my-list-empty-folder {
+    display: grid;
+    place-items: center;
+    width: min(100%, 260px);
+    aspect-ratio: 3 / 2;
+    margin-bottom: 28px;
+    border: 1px dashed rgb(255 255 255 / 35%);
+    border-radius: 16px;
+    background: rgb(255 255 255 / 5%);
 }
 
 .my-list-empty-state h2 {
@@ -86,16 +70,15 @@
 
 .my-list-empty-state p {
     max-width: 440px;
-    margin: 6px 0 0;
-    color: rgba(154, 163, 178, 0.9);
-    font-size: 14px;
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 16px;
     line-height: 1.5;
     font-weight: 400;
 }
 
-.my-list-empty-state p + .my-list-action,
-.my-list-empty-state p + button {
-    margin-top: 12px;
+.my-list-empty-state .my-list-action {
+    margin-top: 24px;
 }
 
 .my-list-action {
@@ -123,16 +106,8 @@
 }
 
 @media (max-width: 640px) {
-    .my-list-empty {
-        padding: 92px 20px 16px;
-    }
-
     .my-list-empty-topbar {
         margin-bottom: 16px;
-    }
-
-    .my-list-empty-header h1 {
-        font-size: 20px;
     }
 
     .my-list-empty-header p {
@@ -141,12 +116,6 @@
 
     .my-list-empty-state {
         padding-bottom: 40px;
-    }
-
-    .my-list-empty-state svg {
-        width: 36px;
-        height: 36px;
-        margin-bottom: 8px;
     }
 
     .my-list-empty-state h2 {

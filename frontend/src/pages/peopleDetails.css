@@ -7,9 +7,9 @@
 }
 
 .people-container {
-    max-width: 1200px;
+    max-width: var(--people-max-width);
     margin: 0 auto;
-    padding: 40px 4%;
+    padding: 40px var(--people-gutter);
     display: flex;
     flex-direction: column;
     gap: 48px;

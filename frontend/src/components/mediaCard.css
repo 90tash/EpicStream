@@ -1,0 +1,27 @@
+.media-card-poster-placeholder {
+    display: grid;
+    height: 100%;
+    place-items: center;
+    color: var(--muted);
+}
+
+.media-card-title {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    text-align: inherit;
+}
+
+.media-card:focus-within .card-hover-actions {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+}
+
+.media-card .media-card-title:focus-visible,
+.media-card .card-action-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}

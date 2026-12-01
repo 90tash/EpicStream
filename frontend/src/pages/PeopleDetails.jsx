@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { ChevronLeft, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import "./peopleDetails.css";
 import { getTitle, imageUrl, tmdbFetch } from "../utils/tmdb";
 
@@ -130,9 +130,6 @@ const PeopleDetails = () => {
 
   return (
     <div className="people-details-page">
-      <button className="back-btn-simple" onClick={() => navigate("/")} aria-label="Go back">
-          <ChevronLeft size={24} />
-      </button>
       
       <main className="people-container">
         <div className="people-profile-section">

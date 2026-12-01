@@ -1,15 +1,15 @@
 /* eslint-disable react/prop-types */
-import { ChevronLeft, ChevronRight, Info, Play, Star, ArrowUp, X, Pencil, Check, Plus, Bookmark, Heart, Eye, Clock } from "lucide-react";
-import { useEffect, useRef, useState, Fragment } from "react";
+import { ChevronLeft, ChevronRight, Info, Play, Star, ArrowUp, X, Pencil, Check, Plus, Bookmark, Eye, Clock } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
+import RankRibbon from "../../components/RankRibbon";
 import ListModal from "../../components/ListModal";
-import NetworkBrowse from "../../components/NetworkBrowse";
+import TrailerModal from "../../components/TrailerModal";
+import useTrailer from "../../hooks/useTrailer";
 import { formatMediaType, getMediaType, getRating, getTitle, getYear, getStatusLabel, getReleaseCountdownInfo, imageUrl, tmdbFetch, tmdbGetImages } from "../../utils/tmdb";
 import { addToHistory, getHistory, removeFromHistory } from "../../utils/history";
 import { useWatchlistStore } from "../../stores/watchlist";
-import { useCustomListsStore } from "../../stores/customLists";
 import toast from "react-hot-toast";
 import "./homescreen.css";
 
@@ -284,12 +284,7 @@ const MovieCard = ({ item, row, index, openDetails, onAddToList, onWatchTrailer,
             key={`${row.title}-${item.id}-${type}`}
             onClick={handleCardClick}
         >
-            {row.topTen && (
-                <span className="rank-ribbon">
-                    <span className="ribbon-text">TOP</span>
-                    <span className="ribbon-number">{(index + 1).toString().padStart(2, '0')}</span>
-                </span>
-            )}
+            {row.topTen && <RankRibbon position={index + 1} label="TOP" />}
             <div className="card-img-wrapper">
                 <img 
                     src={imageUrl(item.poster_path || item.backdrop_path, "w500")} 
@@ -480,27 +475,10 @@ const HomeScreen = () => {
     const [isMobile, setIsMobile] = useState(false);
     const [logoError, setLogoError] = useState(false);
     const [showPlayWarning, setShowPlayWarning] = useState(false);
-    const [selectedTrailer, setSelectedTrailer] = useState(null);
+    const { selectedTrailer, handleWatchTrailer, closeTrailer } = useTrailer();
     const [listModalItem, setListModalItem] = useState(null);
     const navigate = useNavigate();
     const { toggleItem, isItemInList } = useWatchlistStore();
-
-    useEffect(() => {
-        if (selectedTrailer) {
-            const originalOverflow = document.body.style.overflow;
-            document.body.style.overflow = "hidden";
-            const handleKeyDown = (e) => {
-                if (e.key === "Escape") {
-                    setSelectedTrailer(null);
-                }
-            };
-            window.addEventListener("keydown", handleKeyDown);
-            return () => {
-                document.body.style.overflow = originalOverflow;
-                window.removeEventListener("keydown", handleKeyDown);
-            };
-        }
-    }, [selectedTrailer]);
 
     // Initialize rows with history if available
     useEffect(() => {
@@ -725,39 +703,6 @@ const HomeScreen = () => {
     const heroCountdown = heroType === "movie" ? getReleaseCountdownInfo(heroContent?.release_date) : null;
     const isHeroUpcoming = heroType === "movie" && (heroStatus?.text === "Upcoming" || !!heroCountdown?.isFuture);
 
-    const handleWatchTrailer = async (mediaItem) => {
-        if (!mediaItem) return;
-        const mediaType = getMediaType(mediaItem) || "movie";
-        try {
-            const data = await tmdbFetch(`/${mediaType}/${mediaItem.id}/videos`);
-            const ytTrailers = (data?.results || []).filter(
-                v => v.site === "YouTube" && v.key && (v.type === "Trailer" || v.type === "Teaser")
-            );
-            ytTrailers.sort((a, b) => {
-                const aIsTrailer = a.type === "Trailer" ? 1 : 0;
-                const bIsTrailer = b.type === "Trailer" ? 1 : 0;
-                if (aIsTrailer !== bIsTrailer) return bIsTrailer - aIsTrailer;
-
-                const aOfficial = a.official ? 1 : 0;
-                const bOfficial = b.official ? 1 : 0;
-                if (aOfficial !== bOfficial) return bOfficial - aOfficial;
-
-                const dateA = new Date(a.published_at || 0).getTime();
-                const dateB = new Date(b.published_at || 0).getTime();
-                return dateB - dateA;
-            });
-
-            if (ytTrailers.length > 0) {
-                setSelectedTrailer(ytTrailers[0]);
-            } else {
-                toast("Trailer not available yet", { icon: "🎬" });
-            }
-        } catch (err) {
-            console.error("Error fetching trailer:", err);
-            toast("Trailer not available yet", { icon: "🎬" });
-        }
-    };
-
     const handleWatchHeroTrailer = () => {
         if (!heroContent) return;
         handleWatchTrailer(heroContent);
@@ -765,7 +710,6 @@ const HomeScreen = () => {
 
     return (
         <div className="epicstream-home">
-            <Navbar />
 
             {isLoadingHero ? <HeroSkeleton /> : (
                 <section className="browse-hero">
@@ -893,26 +837,16 @@ const HomeScreen = () => {
 
             <main className="browse-main">
                 {contentRows.map((row) => (
-                    <Fragment key={row.title}>
-                        {row.topTen && (
-                            <NetworkBrowse 
-                                openDetails={openDetails} 
-                                openWatch={openWatch} 
-                                onAddToList={setListModalItem} 
-                                onWatchTrailer={handleWatchTrailer} 
-                                activeListItemId={listModalItem?.item?.id ?? listModalItem?.id} 
-                            />
-                        )}
-                        <MovieRow 
-                            row={row} 
-                            openDetails={openDetails} 
-                            openWatch={openWatch} 
-                            onRemoveHistory={handleRemoveFromHistory} 
-                            onAddToList={setListModalItem} 
-                            onWatchTrailer={handleWatchTrailer} 
-                            activeListItemId={listModalItem?.item?.id ?? listModalItem?.id} 
-                        />
-                    </Fragment>
+                    <MovieRow
+                        key={row.title}
+                        row={row}
+                        openDetails={openDetails}
+                        openWatch={openWatch}
+                        onRemoveHistory={handleRemoveFromHistory}
+                        onAddToList={setListModalItem}
+                        onWatchTrailer={handleWatchTrailer}
+                        activeListItemId={listModalItem?.item?.id ?? listModalItem?.id}
+                    />
                 ))}
             </main>
 
@@ -974,38 +908,7 @@ const HomeScreen = () => {
                 </div>
             )}
 
-            {selectedTrailer && (
-                <div 
-                    className="trailer-modal-overlay" 
-                    onClick={() => setSelectedTrailer(null)}
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label="Trailer Video Modal"
-                >
-                    <div className="trailer-modal-container" onClick={(e) => e.stopPropagation()}>
-                        <div className="trailer-modal-header">
-                            <button 
-                                type="button" 
-                                className="trailer-modal-close-btn" 
-                                onClick={() => setSelectedTrailer(null)}
-                                aria-label="Close trailer modal"
-                            >
-                                <X size={20} />
-                            </button>
-                        </div>
-                        <div className="trailer-modal-content">
-                            <div className="trailer-video-responsive">
-                                <iframe
-                                    src={`https://www.youtube-nocookie.com/embed/${selectedTrailer.key}?autoplay=1&rel=0`}
-                                    title={selectedTrailer.name || "Trailer"}
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                    allowFullScreen
-                                />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            )}
+            <TrailerModal trailer={selectedTrailer} onClose={closeTrailer} />
         </div>
     );
 };

@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { ChevronLeft, ChevronDown, ChevronUp, List, Plus, Shuffle, Trash2, Pencil, Check, X, Edit2 } from "lucide-react";
+import { ChevronDown, ChevronUp, List, Plus, Shuffle, Trash2, Pencil, Check, X, Edit2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useWatchlistStore } from "../stores/watchlist";
 import { useCustomListsStore } from "../stores/customLists";
@@ -68,6 +68,7 @@ const MyListPage = () => {
     };
 
     useEffect(() => {
+        window.scrollTo(0, 0);
         document.title = "My Lists - EpicStream";
         setCurrentlyWatching(getHistory());
         return () => {
@@ -133,25 +134,18 @@ const MyListPage = () => {
     ];
 
     const totalListsCount = allLists.length;
+    const showEmptyState = customLists.length === 0 && allLists.every((list) => list.items.length === 0)
+        && !isCreationBarOpen;
 
     return (
         <div className="my-list-page">
-            {/* Back to Home Button */}
-            <button 
-                className="back-btn-simple" 
-                onClick={() => navigate("/")} 
-                aria-label="Go back to Home"
-            >
-                <ChevronLeft size={24} />
-            </button>
-
-            <main className="my-list-empty">
+            <main className="browse-page my-list-empty">
                 <div className="my-list-empty-topbar">
                     <header className="my-list-empty-header">
                         <h1>My Lists</h1>
                         <p>{totalListsCount} / 16 lists</p>
                     </header>
-                    <div className="topbar-actions">
+                    {!showEmptyState && <div className="topbar-actions">
                         <button 
                             className={`my-list-action edit-lists-btn ${isReordering ? 'active' : ''}`}
                             onClick={() => setIsReordering(!isReordering)}
@@ -171,8 +165,19 @@ const MyListPage = () => {
                                 </>
                             )}
                         </button>
-                    </div>
+                    </div>}
                 </div>
+
+                {showEmptyState && (
+                    <section className="my-list-empty-state" aria-labelledby="start-list-heading">
+                        <div className="my-list-empty-folder" aria-hidden="true"><Plus size={24} /></div>
+                        <h2 id="start-list-heading">Start your first list</h2>
+                        <p>Save movies and shows for later, or keep your favorites together in a custom list.</p>
+                        <button type="button" className="my-list-action" onClick={() => setIsCreationBarOpen(true)}>
+                            <Plus size={18} aria-hidden="true" /> New List
+                        </button>
+                    </section>
+                )}
 
                 {/* Inline Creation Bar */}
                 {isCreationBarOpen && (

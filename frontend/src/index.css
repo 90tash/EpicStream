@@ -1,6 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap');
 
 :root {
+    --browse-heading-size: clamp(24px, 2.7vw, 38px);
+    --home-gutter: clamp(24px, 4vw, 84px);
+    --browse-max-width: 1680px;
+    --browse-gutter: clamp(16px, 4vw, 84px);
+    --people-max-width: 1200px;
+    --people-gutter: 4%;
     --app-font: "Geist", "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --mono-font: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     --bg: #000000;
@@ -15,6 +21,12 @@
     --accent-hover: #e4e5e7;
     --brand-red: #ffffff;
     --accent-dark: #8a8e98;
+}
+
+@media (max-width: 640px) {
+    :root {
+        --home-gutter: 16px;
+    }
 }
 
 body, html {
@@ -46,6 +58,20 @@ button {
 
 a {
     color: inherit;
+}
+
+.browse-page {
+    width: min(100%, var(--browse-max-width));
+    min-height: 100vh;
+    margin-inline: auto;
+    padding: clamp(106px, 10vw, 136px) var(--browse-gutter) 48px;
+}
+
+.browse-page h1 {
+    font-size: var(--browse-heading-size);
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: -0.035em;
 }
 
 .back-btn-simple {

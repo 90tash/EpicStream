@@ -589,9 +589,6 @@ const MovieDetails = () => {
 
     return (
         <div className="details-page">
-            <button className="back-btn" onClick={() => navigate("/")} aria-label="Go back">
-                <ChevronLeft size={24} />
-            </button>
             
             <section className="details-hero">
                 <div className="details-hero-image-wrapper">

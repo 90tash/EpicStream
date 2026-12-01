@@ -1,18 +1,23 @@
 import './App.css'
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes, useMatch } from 'react-router-dom';
+import Navbar from './components/Navbar';
 import HomePage from './pages/home/HomePage'
 import MovieDetails from './pages/MovieDetails';
 import TvDetails from './pages/TvDetails';
 import WatchPage from './pages/WatchPage';
 import PeopleDetails from './pages/PeopleDetails';
 import MyListPage from './pages/MyListPage';
+import FranchisePage from './pages/FranchisePage';
+import NetworksPage from './pages/NetworksPage';
 import SearchPage from './pages/home/discover/search';
 
 import { Toaster } from 'react-hot-toast';
 
 function App() {
+  const isWatching = useMatch('/watch/:type/:id');
   return (
     <>
+      {!isWatching && <Navbar />}
       <Routes>
         <Route path='/' element={<HomePage />} />
         <Route path="/tv/:id" element={<TvDetails />} />
@@ -20,6 +25,9 @@ function App() {
         <Route path="/watch/:type/:id" element={<WatchPage />} />
         <Route path="/person/:id" element={<PeopleDetails />} />
         <Route path="/mylist" element={<MyListPage />} />
+        <Route path="/franchises" element={<FranchisePage />} />
+        <Route path="/franchises/:slug" element={<FranchisePage />} />
+        <Route path="/networks" element={<NetworksPage />} />
       </Routes>
       <SearchPage />
       <Toaster 
