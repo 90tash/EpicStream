@@ -2,7 +2,7 @@
 import { useState, useCallback, useEffect, useId, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
-import { tmdbFetch } from "../utils/tmdb";
+import { fetchNetworkCatalogPage } from "../utils/networkCatalog";
 import MediaCard from "./MediaCard";
 import "./networkBrowse.css";
 
@@ -146,24 +146,18 @@ function useNetworkCatalog(network, type, genreId) {
 
     useEffect(() => {
         if (genreId === null) return;
-        let active = true;
-        tmdbFetch(`/discover/${type}`, {
-            with_watch_providers: network.providerId,
-            watch_region: network.watchRegion,
-            ...(genreId ? { with_genres: genreId } : {}),
-            sort_by: "popularity.desc",
-            page
-        }).then(({ results, total_pages }) => {
-            if (!active) return;
+        const controller = new AbortController();
+        fetchNetworkCatalogPage(network, type, genreId, page, controller.signal).then(({ results, total_pages }) => {
+            if (controller.signal.aborted) return;
             setCatalog((previous) => {
                 const items = new Map(previous.items.map((item) => [item.id, item]));
                 for (const item of results) items.set(item.id, { ...item, media_type: type });
                 return { items: [...items.values()], page, totalPages: Math.min(total_pages, 500) };
             });
         }).catch(() => {
-            if (active) setHasError(true);
+            if (!controller.signal.aborted) setHasError(true);
         });
-        return () => { active = false; };
+        return () => controller.abort();
     }, [network, type, genreId, page, attempt]);
 
     const loadNextPage = useCallback(() => setPage(page + 1), [page]);
@@ -248,12 +242,14 @@ function NetworkRow({ label, network, catalog, cardActions }) {
                 </div>
             )}
             {loading ? (
-                <p className="network-empty-message" role="status">Loading titles?</p>
+                <p className="network-empty-message" role="status">Loading titles…</p>
             ) : hasError ? (
                 <div className="network-catalog-actions">
                     <p role="status">Could not load titles.</p>
                     <button type="button" className="network-clear-btn" onClick={retry}>Try again</button>
                 </div>
+            ) : items.length === 0 && loadMore ? (
+                <button type="button" className="network-clear-btn" onClick={loadMore}>Check more {label.toLowerCase()}</button>
             ) : (unavailable || items.length === 0) && (
                 <p className="network-empty-message">No titles found for this selection.</p>
             )}
@@ -440,6 +436,9 @@ const NetworkBrowse = (cardActions) => {
             <NetworkGenrePicker value={selectedGenre} onChange={handleSelectGenre} />
             <NetworkRows key={`${selectedNetwork.id}/${selectedGenre}`}
                 network={selectedNetwork} genre={GENRES.get(selectedGenre)} cardActions={cardActions} />
+            <p className="network-empty-message">
+                Streaming availability for {selectedNetwork.watchRegion === "IN" ? "India" : "the US"} provided by <a href="https://www.justwatch.com/">JustWatch</a>.
+            </p>
         </section>
     );
 };

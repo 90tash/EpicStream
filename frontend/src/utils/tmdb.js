@@ -4,13 +4,13 @@ export const imageUrl = (path, size = "w500", fallback = "/404.png") => (
     path ? `${IMAGE_BASE_URL}/${size}${path}` : fallback
 );
 
-export const tmdbFetch = async (path, params = {}) => {
+export const tmdbFetch = async (path, params = {}, { signal } = {}) => {
     const query = new URLSearchParams({
         path,
         ...params,
     });
 
-    const response = await fetch(`/api/tmdb?${query.toString()}`);
+    const response = await fetch(`/api/tmdb?${query.toString()}`, { signal });
 
     if (!response.ok) {
         throw new Error(`TMDB request failed: ${response.status}`);
