@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import './navbar.css';
 import { Link, NavLink, matchPath, useLocation, useNavigate } from 'react-router-dom';
-import { Search, Bookmark, House, Layers, Tv } from 'lucide-react';
+import { Search, Bookmark, Layers, Tv } from 'lucide-react';
 
 const Navbar = () => {
     const location = useLocation();
@@ -32,7 +32,6 @@ const Navbar = () => {
             </Link>
             <nav className="navbar-actions" aria-label="Main navigation">
                 <NavLink to="/" end className="navbar-action navbar-tab" aria-label="Home">
-                    <House aria-hidden="true" />
                     <span>Home</span>
                 </NavLink>
                 <NavLink to="/mylist" className="navbar-action navbar-tab navbar-list" aria-label="My List" title="My List">
