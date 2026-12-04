@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './navbar.css';
 import { Link, NavLink, matchPath, useLocation, useNavigate } from 'react-router-dom';
-import { Search, Bookmark, Layers, Tv } from 'lucide-react';
+import { House, Search, Bookmark, Layers, Tv } from 'lucide-react';
 
 const Navbar = () => {
     const location = useLocation();
@@ -11,6 +11,24 @@ const Navbar = () => {
     const navigate = useNavigate();
     const searchParams = new URLSearchParams(location.search);
     const [isCompact, setIsCompact] = useState(() => window.scrollY > 48);
+    const navRef = useRef(null);
+
+    useLayoutEffect(() => {
+        const nav = navRef.current;
+        const activeLink = nav.querySelector('[aria-current="page"]');
+        if (!activeLink) return;
+
+        const alignHighlight = () => {
+            nav.style.setProperty('--navbar-highlight-x', `${activeLink.offsetLeft}px`);
+            nav.style.setProperty('--navbar-highlight-width', `${activeLink.offsetWidth}px`);
+        };
+
+        alignHighlight();
+        const observer = new ResizeObserver(alignHighlight);
+        observer.observe(nav);
+        observer.observe(activeLink, { box: 'border-box' });
+        return () => observer.disconnect();
+    }, [location.pathname]);
 
     useEffect(() => {
         const updateSize = () => setIsCompact(window.scrollY > 48);
@@ -30,11 +48,12 @@ const Navbar = () => {
             <Link to="/" className="brand-link" aria-label="EpicStream home">
                 <img src="/icon.png" alt="" width="48" height="48" />
             </Link>
-            <nav className="navbar-actions" aria-label="Main navigation">
-                <NavLink to="/" end className="navbar-action navbar-tab" aria-label="Home">
+            <nav ref={navRef} className="navbar-actions" aria-label="Main navigation">
+                <NavLink to="/" end className="navbar-action navbar-tab" aria-label="Home" title="Home">
+                    <House aria-hidden="true" />
                     <span>Home</span>
                 </NavLink>
-                <NavLink to="/mylist" className="navbar-action navbar-tab navbar-list" aria-label="My List" title="My List">
+                <NavLink to="/mylist" className="navbar-action navbar-tab" aria-label="My List" title="My List">
                     <Bookmark aria-hidden="true" />
                     <span>My List</span>
                 </NavLink>

@@ -36,6 +36,9 @@
 }
 
 .navbar-actions {
+    position: relative;
+    --navbar-highlight-background: var(--accent);
+    --navbar-highlight-shadow: 0 2px 6px rgb(0 0 0 / 22%);
     display: flex;
     align-items: center;
     gap: 4px;
@@ -49,12 +52,34 @@
     transition: transform 220ms ease;
 }
 
+.navbar-actions::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: var(--navbar-highlight-width, 0px);
+    height: 44px;
+    border-radius: 999px;
+    background: var(--navbar-highlight-background);
+    box-shadow: var(--navbar-highlight-shadow);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(var(--navbar-highlight-x, 0px), -50%);
+    transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+                width 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease;
+}
+
+.navbar-actions:has(> [aria-current="page"])::before {
+    opacity: 1;
+}
+
 .header-compact .brand-link,
 .header-compact .navbar-actions {
     transform: scale(0.94);
 }
 
 .header .navbar-action {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -83,7 +108,7 @@
     height: 19px;
 }
 
-.navbar-list svg {
+.navbar-tab svg {
     display: none;
 }
 
@@ -93,9 +118,8 @@
 }
 
 .header .navbar-action[aria-current="page"] {
-    background: var(--accent);
+    background: transparent;
     color: var(--bg);
-    box-shadow: 0 2px 6px rgb(0 0 0 / 22%);
 }
 
 .navbar-divider {
@@ -131,6 +155,8 @@
     }
 
     .navbar-actions {
+        --navbar-highlight-background: rgb(255 255 255 / 20%);
+        --navbar-highlight-shadow: none;
         position: fixed;
         inset: auto 16px calc(12px + env(safe-area-inset-bottom, 0px));
         max-width: 360px;
@@ -158,7 +184,7 @@
         padding-inline: 0;
     }
 
-    .navbar-list span,
+    .navbar-tab span,
     .navbar-divider {
         display: none;
     }
@@ -168,21 +194,20 @@
         height: 22px;
     }
 
-    .navbar-list svg {
+    .navbar-tab svg {
         display: block;
     }
 
     .header .navbar-action[aria-current="page"] {
-        background: rgb(255 255 255 / 20%);
         color: var(--text);
-        box-shadow: none;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .header,
     .brand-link,
-    .navbar-actions {
+    .navbar-actions,
+    .navbar-actions::before {
         transition: none;
     }
 }
@@ -208,6 +233,8 @@
 /* Desktop frosted glass */
 @media (width > 640px) {
     .navbar-actions {
+        --navbar-highlight-background: rgb(255 255 255 / 16%);
+        --navbar-highlight-shadow: inset 0 0 0 1px rgb(255 255 255 / 13%);
         border-color: rgb(255 255 255 / 19%);
         border-top-color: rgb(255 255 255 / 32%);
         background: #212930;
@@ -227,9 +254,7 @@
     }
 
     .header .navbar-action[aria-current="page"] {
-        background: rgb(255 255 255 / 16%);
         color: #fff;
-        box-shadow: inset 0 0 0 1px rgb(255 255 255 / 13%);
     }
 }
 
