@@ -1,16 +1,16 @@
 /* eslint-disable react/prop-types */
-import { ChevronLeft, ChevronRight, Info, Play, Star, ArrowUp, X, Pencil, Check, Plus, Bookmark, Eye, Clock } from "lucide-react";
+import { ChevronLeft, ChevronRight, Info, Play, Star, ArrowUp, X, Pencil, Check, Plus, Bookmark, Clock } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Footer from "../../components/Footer";
-import RankRibbon from "../../components/RankRibbon";
+import MediaCard from "../../components/MediaCard";
+import CardCue from "../../components/CardCue";
 import ListModal from "../../components/ListModal";
 import TrailerModal from "../../components/TrailerModal";
 import useTrailer from "../../hooks/useTrailer";
 import { formatMediaType, getMediaType, getRating, getTitle, getYear, getStatusLabel, getReleaseCountdownInfo, imageUrl, tmdbFetch, tmdbGetImages } from "../../utils/tmdb";
 import { addToHistory, getHistory, removeFromHistory } from "../../utils/history";
 import { useWatchlistStore } from "../../stores/watchlist";
-import toast from "react-hot-toast";
 import "./homescreen.css";
 
 const today = new Date().toISOString().split("T")[0];
@@ -151,12 +151,12 @@ const HistoryCard = ({ item, openWatch, openDetails, onRemove, isEditing }) => {
 
     return (
         <div 
-            className={`browse-card history-card ${isEditing ? "editing" : ""}`} 
+            className={`browse-card history-card card-interaction ${isEditing ? "editing" : ""}`}
             key={`history-${item.id}`}
         >
             <button
                 type="button"
-                className="card-img-wrapper history-play-btn"
+                className="card-img-wrapper card-artwork history-play-btn"
                 aria-label={`Resume ${getTitle(item)}`}
                 onClick={() => openWatch(item)}
             >
@@ -167,11 +167,7 @@ const HistoryCard = ({ item, openWatch, openDetails, onRemove, isEditing }) => {
                         loading="lazy"
                     />
                 )}
-                {!isEditing && (
-                    <span className="history-play-indicator" aria-hidden="true">
-                        <Play size={32} fill="currentColor" />
-                    </span>
-                )}
+                {!isEditing && <CardCue action="play" />}
                 {progress > 0 && (
                     <span className="card-progress-bar">
                         <span className="progress-fill" style={{ width: `${progress}%` }} />
@@ -217,152 +213,7 @@ const HistoryCard = ({ item, openWatch, openDetails, onRemove, isEditing }) => {
     );
 };
 
-const MovieCard = ({ item, row, index, openDetails, onAddToList, onWatchTrailer, activeListItemId }) => {
-    const type = getMediaType(item);
-    const title = getTitle(item);
-    const year = getYear(item);
-    const rating = getRating(item);
-    const statusLabel = getStatusLabel(item);
-    const countdownInfo = getReleaseCountdownInfo(item.release_date || item.first_air_date);
-    const isUpcoming = statusLabel?.text === "Upcoming" || !!countdownInfo?.isFuture;
-    const isListOpen = activeListItemId === item.id;
-    
-    const navigate = useNavigate();
-    const [isWatched, setIsWatched] = useState(() => getHistory().some(h => h.id === item.id));
-    const [isMobileActive, setIsMobileActive] = useState(false);
-    const cardRef = useRef(null);
-
-    const handlePlay = (e) => {
-        e.stopPropagation();
-        if (isUpcoming) {
-            if (onWatchTrailer) {
-                onWatchTrailer(item);
-            } else {
-                toast("Trailer not available yet", { icon: "🎬" });
-            }
-            return;
-        }
-        addToHistory(item, type, type === "tv" ? 1 : null, type === "tv" ? 1 : null);
-        navigate(`/watch/${type}/${item.id}${type === "tv" ? "?season=1&episode=1" : ""}`);
-    };
-
-    const handleWatched = (e) => {
-        e.stopPropagation();
-        if (isWatched) {
-            removeFromHistory(item.id);
-            setIsWatched(false);
-            toast.success("Removed from watched");
-        } else {
-            addToHistory(item, type, type === "tv" ? 1 : null, type === "tv" ? 1 : null);
-            setIsWatched(true);
-            toast.success("Marked as watched");
-        }
-    };
-
-    useEffect(() => {
-        if (!isListOpen) {
-            setIsMobileActive(false);
-        }
-    }, [isListOpen]);
-
-    useEffect(() => {
-        if (!isMobileActive) return;
-        const handleOutsideClick = (e) => {
-            if (cardRef.current && cardRef.current.contains(e.target)) return;
-            setIsMobileActive(false);
-        };
-        document.addEventListener("click", handleOutsideClick);
-        return () => document.removeEventListener("click", handleOutsideClick);
-    }, [isMobileActive]);
-
-    const handleCardClick = (e) => {
-        if (e.detail > 0 && window.innerWidth <= 768) {
-            if (!isMobileActive) {
-                e.preventDefault();
-                setIsMobileActive(true);
-                return;
-            }
-        }
-        openDetails(item);
-    };
-
-    const isCardActive = isMobileActive || isListOpen;
-
-    return (
-        <article
-            ref={cardRef}
-            className={`browse-card home-media-card${row.topTen ? " top-ten-card" : ""}${isCardActive ? " mobile-active" : ""}`}
-            onClick={handleCardClick}
-        >
-            {row.topTen && <RankRibbon position={index + 1} label="TOP" />}
-            <button type="button" className="card-img-wrapper home-card-poster" aria-label={`Details for ${title}`}>
-                <img 
-                    src={imageUrl(item.poster_path || item.backdrop_path, "w500")} 
-                    alt=""
-                    loading="lazy"
-                />
-                {statusLabel && (
-                    <span className={`card-status-badge ${statusLabel.className}`}>
-                        {statusLabel.text}
-                    </span>
-                )}
-            </button>
-            <div className="home-card-panel">
-                <div className="home-card-actions" role="group" aria-label={`Actions for ${title}`}>
-                    <button 
-                        type="button"
-                        className="card-action-btn hover-play-btn"
-                        title={isUpcoming ? "Watch Trailer" : "Play"}
-                        aria-label={isUpcoming ? "Watch Trailer" : "Play"}
-                        onClick={handlePlay}
-                    >
-                        <Play size={16} fill="currentColor" />
-                    </button>
-                    <button 
-                        type="button"
-                        className="card-action-btn"
-                        title="Info"
-                        onClick={(e) => { e.stopPropagation(); openDetails(item); }}
-                    >
-                        <Info size={16} />
-                    </button>
-                    {!isUpcoming && (
-                        <button 
-                            type="button"
-                            className="card-action-btn"
-                            title={isWatched ? "Remove from Watched" : "Mark as Watched"}
-                            aria-label="Watched"
-                            aria-pressed={isWatched}
-                            onClick={handleWatched}
-                        >
-                            <Eye size={16} color={isWatched ? "#4cd964" : "currentColor"} />
-                        </button>
-                    )}
-                    <button 
-                        type="button"
-                        className="card-action-btn"
-                        title="Add to List"
-                        onClick={(e) => { e.stopPropagation(); if(onAddToList) { const rect = e.currentTarget.getBoundingClientRect(); onAddToList({ item, rect }); } }}
-                    >
-                        <Plus size={16} />
-                    </button>
-                </div>
-                <div className="home-card-summary">
-                    <span className="home-card-title">{title}</span>
-                    <span className="home-card-meta">
-                        {rating && (
-                            <span><Star size={12} fill="currentColor" aria-hidden="true" /> {rating}</span>
-                        )}
-                        {year && <span>{year}</span>}
-                        <span>{formatMediaType(type)}</span>
-                    </span>
-                </div>
-            </div>
-        </article>
-    );
-};
-
-const MovieRow = ({ row, openDetails, openWatch, onRemoveHistory, onAddToList, onWatchTrailer, activeListItemId }) => {
+const MovieRow = ({ row, openDetails, openWatch, onRemoveHistory, onAddToList, onWatchTrailer, activeListItem }) => {
     const sliderRef = useRef(null);
     const [showLeftArrow, setShowLeftArrow] = useState(false);
     const [showRightArrow, setShowRightArrow] = useState(false);
@@ -435,15 +286,15 @@ const MovieRow = ({ row, openDetails, openWatch, onRemoveHistory, onAddToList, o
                                 isEditing={isEditing}
                             />
                         ) : (
-                            <MovieCard 
+                            <MediaCard
                                 key={`${row.title}-${item.id}`} 
                                 item={item} 
-                                row={row} 
-                                index={index}
+                                position={row.topTen ? index + 1 : undefined}
+                                rankLabel="TOP"
                                 openDetails={openDetails}
                                 onAddToList={onAddToList}
                                 onWatchTrailer={onWatchTrailer}
-                                activeListItemId={activeListItemId}
+                                activeListItem={activeListItem}
                             />
                         )
                     ))}
@@ -839,7 +690,7 @@ const HomeScreen = () => {
                         onRemoveHistory={handleRemoveFromHistory}
                         onAddToList={setListModalItem}
                         onWatchTrailer={handleWatchTrailer}
-                        activeListItemId={listModalItem?.item?.id ?? listModalItem?.id}
+                        activeListItem={listModalItem?.item ?? listModalItem}
                     />
                 ))}
             </main>

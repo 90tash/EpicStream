@@ -385,12 +385,12 @@ const NetworkBrowse = (cardActions) => {
                             <button
                                 key={network.id}
                                 type="button"
-                                className={`network-item ${isSelected ? "selected" : ""}`}
+                                className={`network-item card-interaction ${isSelected ? "selected" : ""}`}
                                 style={{ "--network-accent": network.accent }}
                                 aria-pressed={isSelected}
                                 onClick={() => handleSelectNetwork(network)}
                             >
-                                <div className={`network-icon-box network-${network.id}`}>
+                                <div className={`network-icon-box card-artwork network-${network.id}`}>
                                     <img
                                         src={network.logo}
                                         alt=""

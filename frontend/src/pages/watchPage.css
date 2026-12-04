@@ -2460,18 +2460,13 @@
     will-change: transform, filter;
 }
 
-.watch-sidebar-episode-thumb img.is-playing-img {
-    filter: blur(0.8px) brightness(0.75);
-    transform: translateZ(0) scale(1.04);
+.watch-sidebar-episode-card.active {
+    --card-engaged: 1;
 }
 
 .watch-sidebar-episode-thumb img.fallback-thumb-img {
-    filter: brightness(0.8);
-}
-
-.watch-sidebar-episode-thumb img.is-playing-img.fallback-thumb-img {
-    filter: blur(0.8px) brightness(0.72);
-    transform: translateZ(0) scale(1.04);
+    --card-base-brightness: 0.8;
+    --card-dimming: 0.08;
 }
 
 .fallback-thumb-gradient {
@@ -2484,19 +2479,6 @@
 
 .fallback-ep-title {
     opacity: 0.7;
-}
-
-.watch-sidebar-play-icon {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 5;
-    pointer-events: none;
-    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.6)) drop-shadow(0 2px 8px rgba(255, 255, 255, 0.5));
 }
 
 .watch-sidebar-ep-badge {

@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Bookmark, Layers, Search } from 'lucide-react';
 import ListModal from '../components/ListModal';
 import MediaCard from '../components/MediaCard';
+import CardCue from '../components/CardCue';
 import TrailerModal from '../components/TrailerModal';
 import useTrailer from '../hooks/useTrailer';
 import { franchises, getFranchiseCover, getFranchiseTitles } from '../utils/franchises';
@@ -46,10 +47,11 @@ function FranchiseTile({ franchise, search }) {
     }, [franchise]);
 
     return (
-        <Link ref={tile} className="franchise-tile" to={{ pathname: `/franchises/${franchise.slug}`, search }}>
-            <div className="franchise-cover">
+        <Link ref={tile} className="franchise-tile card-interaction" to={{ pathname: `/franchises/${franchise.slug}`, search }}>
+            <div className="franchise-cover card-artwork">
                 <Layers aria-hidden="true" />
                 {cover && <img src={imageUrl(cover, 'w780')} alt="" loading="lazy" />}
+                <CardCue />
             </div>
             <h2>{franchise.name}</h2>
         </Link>

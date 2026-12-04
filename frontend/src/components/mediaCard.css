@@ -1,3 +1,72 @@
+/* Card Status Badge (Upcoming / In Cinemas / Airing Now) */
+.card-status-badge {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    font-size: 9.5px;
+    font-weight: 500;
+    color: #000;
+    text-transform: none;
+    letter-spacing: 0.05em;
+    padding: 5px 12px;
+    line-height: 1.2;
+    text-align: center;
+    pointer-events: none;
+    transition: background-color 0.3s ease, transform 0.3s ease, opacity 0.25s ease-in-out;
+    width: max-content;
+
+    /* Curved edges only at top left and right */
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.card-status-badge.status-upcoming {
+    background: #ffffff;
+}
+
+.card-status-badge.status-incinemas {
+    background: #ffffff;
+}
+
+.card-status-badge.status-airing {
+    background: #ffffff;
+}
+
+.card-status-badge.status-newseason {
+    background: #ffffff;
+}
+
+.card-action-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-right: 1px solid rgba(255,255,255,0.15);
+    color: #e0e0e0;
+    cursor: pointer;
+    transition: color 200ms ease, background-color 200ms ease;
+    padding: 0;
+    height: 100%;
+    border-radius: 0;
+}
+
+.card-action-btn:last-child {
+    border-right: none;
+}
+
+.card-action-btn:hover {
+    color: #fff;
+    background: rgba(255,255,255,0.1);
+}
+
 .media-card-poster-placeholder {
     display: grid;
     height: 100%;
@@ -5,23 +74,159 @@
     color: var(--muted);
 }
 
-.media-card-title {
-    width: 100%;
-    border: 0;
-    background: transparent;
-    color: inherit;
+.media-card {
+    --media-card-radius: 8px;
+    --card-motion: 240ms cubic-bezier(0.2, 0.7, 0.3, 1);
+    --card-dimming: 0.45;
+    --media-card-panel-surface: #0a0a0a;
+    --media-card-panel-outline: rgb(255 255 255 / 16%);
+    gap: 0;
+}
+
+.media-card.top-ten-card {
+    --media-card-radius: 10px;
+}
+
+.media-card .card-img-wrapper.media-card-poster {
+    isolation: isolate;
+    padding: 0;
+    border-radius: var(--media-card-radius) var(--media-card-radius)
+        var(--media-card-poster-bottom-radius, var(--media-card-radius))
+        var(--media-card-poster-bottom-radius, var(--media-card-radius));
+    border-inline-color: var(--media-card-panel-border, rgb(255 255 255 / 5%));
     cursor: pointer;
-    text-align: inherit;
+    transition: border-radius var(--card-motion), border-color var(--card-motion), box-shadow var(--card-motion);
 }
 
-.media-card:focus-within .card-hover-actions {
-    opacity: 1;
-    pointer-events: auto;
-    transform: none;
+.media-card .card-status-badge {
+    opacity: calc(1 - var(--card-engaged));
+    transition: opacity var(--card-motion);
 }
 
-.media-card .media-card-title:focus-visible,
-.media-card .card-action-btn:focus-visible {
+.media-card :is(.media-card-poster, .card-action-btn):focus-visible {
     outline: 2px solid var(--accent);
-    outline-offset: -2px;
+    outline-offset: -3px;
+}
+
+.media-card:is(.mobile-active, :has(:focus-visible)) {
+    --media-card-actions-visibility: visible;
+    --media-card-actions-pointer: auto;
+    --media-card-panel-bg: var(--media-card-panel-surface);
+    --media-card-panel-border: var(--media-card-panel-outline);
+    --media-card-poster-bottom-radius: 0px;
+}
+
+@media (hover: hover) {
+    .media-card:hover {
+        --media-card-actions-visibility: visible;
+        --media-card-actions-pointer: auto;
+        --media-card-panel-bg: var(--media-card-panel-surface);
+        --media-card-panel-border: var(--media-card-panel-outline);
+        --media-card-poster-bottom-radius: 0px;
+    }
+}
+
+.media-card-panel {
+    position: relative;
+    align-self: stretch;
+    z-index: 3;
+}
+
+.media-card-actions {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    display: flex;
+    height: 38px;
+    visibility: var(--media-card-actions-visibility, hidden);
+    opacity: var(--card-engaged);
+    pointer-events: var(--media-card-actions-pointer, none);
+    background: var(--media-card-panel-surface);
+    border: 1px solid var(--media-card-panel-outline);
+    border-bottom: 0;
+    overflow: hidden;
+    transition: opacity var(--card-motion), visibility var(--card-motion);
+}
+
+.media-card-summary {
+    display: grid;
+    gap: 4px;
+    padding: 7px 10px;
+    background: var(--media-card-panel-bg, transparent);
+    border: 1px solid var(--media-card-panel-border, transparent);
+    border-radius: 0 0 var(--media-card-radius) var(--media-card-radius);
+    transition: background-color var(--card-motion), border-color var(--card-motion);
+}
+
+.media-card-title {
+    overflow: hidden;
+    color: #f1f5f9;
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.media-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 6px;
+    color: #a1a1aa;
+    font-size: 12px;
+    line-height: 1.25;
+}
+
+.media-card-meta > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.media-card-meta > span + span::before {
+    content: "";
+    width: 3px;
+    height: 3px;
+    margin-inline-end: 2px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+@media (max-width: 768px) {
+    .media-card .card-status-badge {
+        display: none;
+    }
+
+    .media-card .card-img-wrapper.media-card-poster {
+        border-radius: var(--media-card-radius);
+    }
+
+    .media-card-panel {
+        position: absolute;
+        inset: auto 0 0;
+    }
+
+    .media-card-actions {
+        height: 36px;
+    }
+
+    .media-card-summary {
+        padding: 6px 10px;
+    }
+
+    .media-card-title {
+        font-size: 13px;
+    }
+
+    .media-card-meta {
+        font-size: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .media-card :is(.media-card-poster, .card-status-badge, .media-card-actions, .media-card-summary) {
+        transition: none;
+    }
+
 }

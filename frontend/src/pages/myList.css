@@ -170,6 +170,10 @@
 }
 
 .my-list-item {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
     cursor: pointer;
     display: flex;
     flex-direction: column;
@@ -207,10 +211,6 @@
     display: block;
     object-fit: cover;
     transition: transform 0.8s cubic-bezier(0.2, 1, 0.3, 1);
-}
-
-.my-list-item:hover img {
-    transform: scale(1.06);
 }
 
 .my-list-title {

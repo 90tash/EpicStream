@@ -330,8 +330,10 @@ const SearchPage = () => {
                             const rating = getRating(result);
 
                             return (
-                                <article className={`search-result-row ${expanded ? "expanded" : ""}`} key={key}>
-                                    <img src={imageUrl(result.poster_path || result.profile_path, "w185")} alt={getTitle(result)} />
+                                <article className={`search-result-row card-interaction ${expanded ? "expanded" : ""}`} key={key}>
+                                    <span className="search-result-artwork card-artwork">
+                                        <img src={imageUrl(result.poster_path || result.profile_path, "w185")} alt="" />
+                                    </span>
                                     <div className="search-result-body">
                                         <button type="button" className="search-result-main" onClick={() => setExpandedId(expanded ? null : key)}>
                                             <span>

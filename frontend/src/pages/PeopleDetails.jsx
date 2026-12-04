@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { Star } from "lucide-react";
 import "./peopleDetails.css";
 import { getTitle, imageUrl, tmdbFetch } from "../utils/tmdb";
+import CardCue from "../components/CardCue";
 
 const PeopleDetails = () => {
   const { state } = useLocation();
   const { id } = useParams();
-  const navigate = useNavigate();
   
   const [details, setDetails] = useState(state?.person || null);
   const [allCredits, setAllCredits] = useState([]);
@@ -101,11 +101,6 @@ const PeopleDetails = () => {
 
     fetchAllData();
   }, [id]);
-
-  const handleCreditClick = (movie) => {
-    const type = movie.media_type || (movie.first_air_date ? "tv" : "movie");
-    navigate(`/${type}/${movie.id}`, { state: { movie } });
-  };
 
   if (isLoading && !details) {
     return (
@@ -218,17 +213,19 @@ const PeopleDetails = () => {
               .filter((c) => c.media_type === mediaType)
               .slice(0, 20)
               .map((credit) => (
-                <div
+                <Link
                   key={credit.id + credit.media_type}
-                  className="credit-item"
-                  onClick={() => handleCreditClick(credit)}
+                  className="credit-item card-interaction"
+                  to={`/${credit.media_type}/${credit.id}`}
+                  state={{ movie: credit }}
                 >
-                  <div className="card-img-wrapper">
+                  <div className="card-img-wrapper card-artwork">
                     <img
                       src={imageUrl(credit.poster_path, "w342")}
-                      alt={getTitle(credit)}
+                      alt=""
                       loading="lazy"
                     />
+                    <CardCue />
                   </div>
                   <p className="credit-title">{getTitle(credit)}</p>
                   <div className="credit-meta">
@@ -245,7 +242,7 @@ const PeopleDetails = () => {
                       </span>
                     )}
                   </div>
-                </div>
+                </Link>
               ))}
           </div>
 

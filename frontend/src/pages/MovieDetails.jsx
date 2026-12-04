@@ -4,8 +4,11 @@ import { ChevronLeft, ChevronRight, Star, X, LayoutGrid, Plus, Check, Bookmark, 
 import "./movieTvDetails.css";
 import toast from "react-hot-toast";
 import ListModal from "../components/ListModal";
+import MediaCard from "../components/MediaCard";
+import CastCard from "../components/CastCard";
+import CardCue from "../components/CardCue";
 import useScrollArrows from "../hooks/useScrollArrows";
-import { getTitle, imageUrl, tmdbFetch, tmdbGetRecommendations, tmdbGetImages, prioritizeSimilarContent, getStatusLabel, getReleaseCountdownInfo, isMajorStudio, getRating, getYear, formatMediaType, getMediaType } from "../utils/tmdb";
+import { getTitle, imageUrl, tmdbFetch, tmdbGetRecommendations, tmdbGetImages, prioritizeSimilarContent, getStatusLabel, getReleaseCountdownInfo, isMajorStudio, getMediaType } from "../utils/tmdb";
 import { addToHistory, getHistory, removeFromHistory } from "../utils/history";
 import { useWatchlistStore } from "../stores/watchlist";
 import { useCustomListsStore } from "../stores/customLists";
@@ -32,167 +35,6 @@ const formatDate = (dateStr) => {
     } catch {
         return dateStr;
     }
-};
-
-/* eslint-disable react/prop-types */
-const SimilarCard = ({ item, type, navigate, onAddToList, onWatchTrailer, activeListItemId }) => {
-    const [isWatched, setIsWatched] = useState(() => getHistory().some(h => h.id === item.id));
-    const [isMobileActive, setIsMobileActive] = useState(false);
-    const isListOpen = activeListItemId === item.id;
-    const cardRef = useRef(null);
-    const rating = getRating(item);
-    const statusLabel = getStatusLabel(item);
-    const countdownInfo = getReleaseCountdownInfo(item.release_date || item.first_air_date);
-    const isUpcoming = statusLabel?.text === "Upcoming" || !!countdownInfo?.isFuture;
-
-    const handlePlay = (e) => {
-        e.stopPropagation();
-        if (isUpcoming) {
-            if (onWatchTrailer) {
-                onWatchTrailer(item);
-            } else {
-                toast("Trailer not available yet", { icon: "🎬" });
-            }
-            return;
-        }
-        addToHistory(item, type, type === "tv" ? 1 : null, type === "tv" ? 1 : null);
-        navigate(`/watch/${type}/${item.id}${type === "tv" ? "?season=1&episode=1" : ""}`);
-    };
-
-    const handleWatched = (e) => {
-        e.stopPropagation();
-        if (isWatched) {
-            removeFromHistory(item.id);
-            setIsWatched(false);
-            toast.success("Removed from watched");
-        } else {
-            addToHistory(item, type, type === "tv" ? 1 : null, type === "tv" ? 1 : null);
-            setIsWatched(true);
-            toast.success("Marked as watched");
-        }
-    };
-
-    useEffect(() => {
-        if (!isListOpen) {
-            setIsMobileActive(false);
-        }
-    }, [isListOpen]);
-
-    useEffect(() => {
-        if (!isMobileActive) return;
-        const handleOutsideClick = (e) => {
-            if (cardRef.current && cardRef.current.contains(e.target)) return;
-            setIsMobileActive(false);
-        };
-        document.addEventListener("click", handleOutsideClick);
-        return () => document.removeEventListener("click", handleOutsideClick);
-    }, [isMobileActive]);
-
-    const handleCardClick = (e) => {
-        if (window.innerWidth <= 768) {
-            if (!isMobileActive) {
-                e.preventDefault();
-                setIsMobileActive(true);
-                return;
-            }
-        }
-        navigate(`/${type}/${item.id}`, { state: { movie: item } });
-        window.scrollTo(0, 0);
-    };
-
-    const isCardActive = isMobileActive || isListOpen;
-
-    return (
-        <div 
-            ref={cardRef}
-            className={`similar-card ${isCardActive ? "mobile-active" : ""}`} 
-            onClick={handleCardClick}
-        >
-            <div className="similar-card-img-wrapper">
-                <img
-                    src={imageUrl(item.poster_path || item.backdrop_path, "w500")}
-                    alt={getTitle(item)}
-                    loading="lazy"
-                />
-                {statusLabel && (
-                    <span className={`card-status-badge ${statusLabel.className}`}>
-                        {statusLabel.text}
-                    </span>
-                )}
-                {/* Mobile view info overlay */}
-                <div className="card-mobile-info-container">
-                    <div className="card-mobile-title">{getTitle(item)}</div>
-                    <div className="card-mobile-meta">
-                        {rating && parseFloat(rating) > 0 && (
-                            <span className="mobile-rating-wrapper">
-                                <Star size={10} fill="currentColor" className="mobile-rating-star" />
-                                <span className="rating-mono">{rating}</span> • 
-                            </span>
-                        )}
-                        {getYear(item) && (
-                            <span>{getYear(item)} • </span>
-                        )}
-                        <span>{formatMediaType(type)}</span>
-                    </div>
-                </div>
-
-                <div className={`card-hover-actions${isCardActive ? ' force-show' : ''}`}>
-                    <button 
-                        className="card-action-btn hover-play-btn"
-                        title={isUpcoming ? "Watch Trailer" : "Play"}
-                        aria-label={isUpcoming ? "Watch Trailer" : "Play"}
-                        onClick={handlePlay}
-                    >
-                        <Play size={16} fill="currentColor" />
-                    </button>
-                    <button 
-                        className="card-action-btn"
-                        title="Info"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            navigate(`/${type}/${item.id}`, { state: { movie: item } });
-                            window.scrollTo(0, 0);
-                        }}
-                    >
-                        <Info size={16} />
-                    </button>
-                    {!isUpcoming && (
-                        <button 
-                            className="card-action-btn"
-                            title={isWatched ? "Remove from Watched" : "Mark as Watched"}
-                            onClick={handleWatched}
-                        >
-                            <Eye size={16} color={isWatched ? "#4cd964" : "currentColor"} />
-                        </button>
-                    )}
-                    <button 
-                        className="card-action-btn"
-                        title="Add to List"
-                        onClick={(e) => { e.stopPropagation(); if(onAddToList) { const rect = e.currentTarget.getBoundingClientRect(); onAddToList({ item, rect }); } }}
-                    >
-                        <Plus size={16} />
-                    </button>
-                </div>
-            </div>
-            <span className="similar-card-title">{getTitle(item)}</span>
-            <span className="similar-card-meta">
-                {rating && (
-                    <>
-                        <Star size={13} fill="currentColor" />
-                        {rating}
-                        <span className="dot" />
-                    </>
-                )}
-                {getYear(item) && (
-                    <>
-                        {getYear(item)}
-                        <span className="dot" />
-                    </>
-                )}
-                {formatMediaType(type)}
-            </span>
-        </div>
-    );
 };
 
 const MovieDetails = () => {
@@ -927,24 +769,7 @@ const MovieDetails = () => {
                         </div>
                         <div className="cast-slider-wrapper">
                             <div className="cast-slider" ref={castSlider.ref}>
-                                {cast.map((person) => (
-                                    <div 
-                                        key={person.id} 
-                                        className="cast-card" 
-                                        onClick={() => navigate(`/person/${person.id}`, { state: { person } })}
-                                    >
-                                        <div className="cast-img-wrapper">
-                                            <img
-                                                src={imageUrl(person.profile_path, "w185", "/avatar1.png")}
-                                                alt={person.name}
-                                            />
-                                        </div>
-                                        <div className="cast-info">
-                                            <span className="cast-name">{person.name}</span>
-                                            <span className="cast-character">{person.character}</span>
-                                        </div>
-                                    </div>
-                                ))}
+                                {cast.map((person) => <CastCard key={person.id} person={person} />)}
                             </div>
                         </div>
                     </>
@@ -978,14 +803,18 @@ const MovieDetails = () => {
                         <div className="similar-slider-wrapper">
                             <div className="similar-slider" ref={similarSlider.ref}>
                                 {similarMovies.map((similar) => (
-                                    <SimilarCard 
+                                    <MediaCard
                                         key={similar.id} 
                                         item={similar} 
-                                        type="movie" 
-                                        navigate={navigate} 
+                                        mediaType="movie"
+                                        className="similar-card"
+                                        openDetails={(item) => {
+                                            navigate(`/movie/${item.id}`, { state: { movie: item } });
+                                            window.scrollTo(0, 0);
+                                        }}
                                         onAddToList={setListModalItem}
                                         onWatchTrailer={handleWatchTrailer}
-                                        activeListItemId={listModalItem?.item?.id ?? listModalItem?.id}
+                                        activeListItem={listModalItem?.item ?? listModalItem}
                                     />
                                 ))}
                             </div>
@@ -1062,17 +891,18 @@ const MovieDetails = () => {
                                             <button 
                                                 type="button"
                                                 key={part.id} 
-                                                className="collection-card"
+                                                className="collection-card card-interaction"
                                                 onClick={() => {
                                                     setShowCollectionModal(false);
                                                     navigate(`/movie/${part.id}`, { state: { movie: part } });
                                                 }}
                                             >
-                                                <div className="col-card-img-wrapper">
+                                                <div className="col-card-img-wrapper card-artwork">
                                                     <img 
                                                          src={imageUrl(part.poster_path || part.backdrop_path, "w300")} 
                                                          alt={part.title} 
                                                     />
+                                                    <CardCue />
                                                 </div>
                                                 <span className="col-card-title">{part.title}</span>
                                                 <span className="col-card-meta">

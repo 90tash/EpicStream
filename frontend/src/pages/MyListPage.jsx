@@ -5,6 +5,7 @@ import { useWatchlistStore } from "../stores/watchlist";
 import { useCustomListsStore } from "../stores/customLists";
 import { imageUrl } from "../utils/tmdb";
 import { getHistory, removeFromHistory } from "../utils/history";
+import CardCue from "../components/CardCue";
 import "./myList.css";
 
 const RANDOM_LIST_NAMES = [
@@ -359,9 +360,11 @@ const MyListPage = () => {
                                         ) : (
                                             <div className={`row-items-grid ${isEditingList ? 'grid-editing' : ''}`}>
                                                 {list.items.map((item) => (
-                                                    <div 
+                                                    <button
+                                                        type="button"
                                                         key={item.id + item.type} 
-                                                        className="my-list-item"
+                                                        className={`my-list-item card-interaction${isEditingList ? " editing" : ""}`}
+                                                        aria-label={isEditingList ? `Remove ${item.title} from list` : undefined}
                                                         onClick={() => {
                                                             if (isEditingList) {
                                                                 if (list.id === "currently_watching") {
@@ -375,32 +378,20 @@ const MyListPage = () => {
                                                             }
                                                         }}
                                                     >
-                                                        <div className="card-img-wrapper">
+                                                        <span className="card-img-wrapper card-artwork">
                                                             <img 
                                                                 src={imageUrl(item.poster_path, "w185")} 
-                                                                alt={item.title} 
+                                                                alt=""
                                                                 loading="lazy"
                                                             />
-                                                            {isEditingList && (
-                                                                <button
-                                                                    className="remove-item-badge"
-                                                                    onClick={(e) => {
-                                                                        e.stopPropagation();
-                                                                        if (list.id === "currently_watching") {
-                                                                            removeFromHistory(item.id);
-                                                                            setCurrentlyWatching(getHistory());
-                                                                        } else {
-                                                                            toggleItemInList(list.id, item, item.type);
-                                                                        }
-                                                                    }}
-                                                                    title="Remove from list"
-                                                                >
+                                                            {isEditingList ? (
+                                                                <span className="remove-item-badge" aria-hidden="true">
                                                                     <X size={14} />
-                                                                </button>
-                                                            )}
-                                                        </div>
+                                                                </span>
+                                                            ) : <CardCue />}
+                                                        </span>
                                                         <span className="my-list-title">{item.title}</span>
-                                                    </div>
+                                                    </button>
                                                 ))}
                                             </div>
                                         )}

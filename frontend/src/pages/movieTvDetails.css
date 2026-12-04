@@ -263,8 +263,7 @@
     order: 4;
 }
 
-.details-hero-meta .rating svg,
-.similar-card-meta .rating svg {
+.details-hero-meta .rating svg {
     flex-shrink: 0;
 }
 
@@ -942,50 +941,30 @@
     isolation: isolate;
 }
 
+.episode-play-btn {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.episode-play-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
 .episode-thumb-wrapper img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    transform: translateZ(0) scale(1);
-    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.3s ease;
-    will-change: transform, filter;
-}
-
-.episode-card:hover .episode-thumb-wrapper img {
-    filter: blur(0.8px) brightness(0.78);
-    transform: translateZ(0) scale(1.04);
 }
 
 .episode-thumb-wrapper img.fallback-thumb-img {
-    filter: brightness(0.8);
-}
-
-.episode-card:hover .episode-thumb-wrapper img.fallback-thumb-img {
-    filter: blur(0.8px) brightness(0.75);
-    transform: translateZ(0) scale(1.04);
-}
-
-.episode-thumb-play-icon {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) scale(0.8);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 5;
-    pointer-events: none;
-    opacity: 0;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5)) drop-shadow(0 2px 6px rgba(255, 255, 255, 0.4));
-    transition: opacity 0.3s ease, transform 0.3s ease, filter 0.3s ease;
-}
-
-.episode-card:hover .episode-thumb-play-icon {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6)) drop-shadow(0 3px 10px rgba(255, 255, 255, 0.6));
+    --card-base-brightness: 0.8;
+    --card-dimming: 0.05;
 }
 
 .fallback-thumb-gradient {
@@ -1227,6 +1206,7 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
+    text-decoration: none;
     gap: 10px;
     /* Exactly 9 items across desktop width with 8 gaps of 14px */
     flex: 0 0 calc((100% - (8 * 14px)) / 9);
@@ -1272,10 +1252,6 @@
     height: 100%;
     object-fit: cover;
     transition: transform 0.3s ease;
-}
-
-.cast-card:hover .cast-img-wrapper img {
-    transform: scale(1.12);
 }
 
 .cast-info {
@@ -1341,140 +1317,8 @@
     display: none;
 }
 
-.similar-card {
-    flex: 0 0 clamp(160px, 14vw, 240px);
-    max-width: clamp(160px, 14vw, 240px);
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    cursor: pointer;
-    background: transparent;
-    border: none;
-    padding: 0;
-    text-align: left;
-    overflow: visible;
-    min-width: 0;
+.similar-card.browse-card {
     scroll-snap-align: start;
-    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-    will-change: transform;
-}
-
-.similar-card:active {
-    transform: scale(0.96) !important;
-    transition-duration: 0.1s;
-}
-
-.similar-card-img-wrapper {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 2 / 3;
-    border-radius: 8px;
-    overflow: hidden;
-    background: #111;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    transition: box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
-}
-
-.similar-card:hover .similar-card-img-wrapper {
-    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.6), 0 0 16px rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.18);
-}
-
-.similar-card-shade {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, transparent 60%, rgba(0, 0, 0, 0.4) 100%);
-    z-index: 1;
-}
-
-.similar-card img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.8s cubic-bezier(0.2, 1, 0.3, 1), filter 0.4s cubic-bezier(0.2, 1, 0.3, 1);
-}
-
-.similar-card:hover img,
-.similar-card:has(.force-show) img {
-    transform: scale(1.06);
-    filter: brightness(0.55);
-}
-
-.similar-card-title {
-    margin-top: 6px;
-    font-size: 14px;
-    font-weight: 600;
-    color: #f1f5f9;
-    line-height: 1.25;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    padding: 0 4px;
-    transition: color 0.2s ease;
-}
-
-.similar-card:hover .similar-card-title {
-    color: var(--accent);
-}
-
-.similar-card-meta {
-    margin-top: 2px;
-    display: flex;
-    align-items: center;
-    color: #64748b;
-    font-size: 12px;
-    font-weight: 500;
-    padding: 0 4px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.similar-card-meta svg {
-    color: var(--accent);
-    flex-shrink: 0;
-    width: 13px;
-    height: 13px;
-    margin-right: 4px;
-}
-
-.similar-card-meta .dot {
-    display: inline-block;
-    width: 3px;
-    height: 3px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.4);
-    margin: 0 6px;
-    vertical-align: middle;
-}
-
-.card-status-badge {
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 10;
-    font-size: 9.5px;
-    font-weight: 500;
-    color: #000;
-    text-transform: none;
-    letter-spacing: 0.05em;
-    padding: 3px 10px;
-    border-top-left-radius: 8px;
-    border-top-right-radius: 8px;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.35);
-    background: #ffffff;
-}
-
-.similar-card:hover .card-status-badge,
-.similar-card.mobile-active .card-status-badge,
-.similar-card:has(.force-show) .card-status-badge {
-    opacity: 0;
-    pointer-events: none;
 }
 
 .rating-value-wrapper {
@@ -1592,10 +1436,6 @@
         object-position: center;
     }
 
-    .similar-card-img-wrapper {
-        aspect-ratio: 2 / 3;
-    }
-
     /* Ensure overview expansion pushes content on mobile */
     .details-hero-overview.expanded {
         max-width: 100%;
@@ -1634,12 +1474,6 @@
         max-width: calc((100% - 20px) / 3);
         scroll-snap-align: start;
         gap: 8px;
-    }
-    .similar-card {
-        flex: 0 0 35vw;
-        max-width: 35vw;
-        scroll-snap-align: start;
-        gap: 4px;
     }
     .cast-img-wrapper {
         width: clamp(64px, 20vw, 84px);
@@ -2139,10 +1973,6 @@
     transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.collection-card:hover img {
-    transform: scale(1.06);
-}
-
 .col-card-title {
     margin-top: 4px;
     font-size: 13px;
@@ -2457,184 +2287,6 @@
 }
 
 
-
-/* Screenshot-style Card Hover Actions */
-.card-hover-actions {
-    position: absolute;
-    bottom: 12px;
-    left: 8%;
-    width: 84%;
-    display: flex;
-    background: rgba(15, 15, 15, 0.95);
-    border: 1px solid rgba(255,255,255,0.15);
-    border-radius: 12px;
-    opacity: 0;
-    transition: opacity 0.2s ease-in-out;
-    pointer-events: none;
-    z-index: 10;
-    height: 38px;
-    overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-}
-
-.similar-card:hover .card-hover-actions,
-.card-hover-actions.force-show {
-    opacity: 1;
-    pointer-events: auto;
-}
-
-.card-action-btn {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    border: none;
-    border-right: 1px solid rgba(255,255,255,0.15);
-    color: #e0e0e0;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    padding: 0;
-    height: 100%;
-    border-radius: 0;
-}
-
-.card-action-btn:last-child {
-    border-right: none;
-}
-
-.card-action-btn:hover {
-    color: #fff;
-    background: rgba(255,255,255,0.1);
-}
-
-.card-action-btn.liked {
-    color: #ff3b30;
-}
-
-.card-action-btn.liked:hover {
-    background: rgba(255, 59, 48, 0.15);
-}
-
-/* Card Mobile Info Styling (hidden by default on desktop, shown on mobile) */
-.card-mobile-info-container {
-    display: none;
-}
-
-@media (max-width: 768px) {
-    /* Hide the title & rating below the card on mobile */
-    .similar-card .similar-card-title,
-    .similar-card .similar-card-meta,
-    .card-status-badge {
-        display: none !important;
-    }
-
-    /* Add a low-density gradient overlay inside similar-card-img-wrapper on mobile */
-    .similar-card-img-wrapper::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.35) 45%, transparent 75%);
-        pointer-events: none;
-        z-index: 2;
-    }
-    
-    /* Position info container inside the card wrapper */
-    .card-mobile-info-container {
-        display: flex;
-        flex-direction: column;
-        position: absolute;
-        bottom: 8px;
-        left: 10px;
-        right: 10px;
-        z-index: 5;
-        text-align: left;
-        pointer-events: none;
-        transition: transform 0.35s cubic-bezier(0.2, 1, 0.3, 1);
-    }
-    
-    /* Title styling: bold, slightly dim, above metadata */
-    .card-mobile-title {
-        font-size: 13px;
-        font-weight: 700;
-        color: #ffffff;
-        opacity: 0.9;
-        line-height: 1.25;
-        margin-bottom: 2px;
-        transition: transform 0.35s cubic-bezier(0.2, 1, 0.3, 1);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    /* Metadata styling: dim, small, below the title */
-    .card-mobile-meta {
-        font-size: 10px;
-        font-weight: 500;
-        color: rgba(255, 255, 255, 0.7);
-        opacity: 0.8;
-        transition: opacity 0.25s ease, transform 0.25s ease;
-        letter-spacing: 0.5px;
-        margin-top: 2px;
-        display: flex;
-        align-items: center;
-        flex-wrap: nowrap;
-        gap: 4px;
-    }
-    
-    .mobile-rating-wrapper {
-        display: inline-flex;
-        align-items: center;
-        gap: 3px;
-        vertical-align: middle;
-    }
-    
-    .mobile-rating-star {
-        color: #ffffff;
-        display: inline-block;
-    }
-    
-    /* Smooth sliding animation when active / hover:
-       - Metadata below the title fades out
-       - Title moves up smoothly
-       - Hover action bar appears below the title */
-    .similar-card.mobile-active .card-mobile-meta {
-        opacity: 0;
-        transform: translateY(5px);
-    }
-    
-    .similar-card.mobile-active .card-mobile-title {
-        transform: translateY(-34px);
-        opacity: 1;
-        text-align: center;
-        width: 100%;
-        white-space: normal;
-        overflow: visible;
-        text-overflow: clip;
-    }
-    
-    /* Adjust actions bar for mobile view to sit under the shifted title */
-    .similar-card .card-hover-actions {
-        bottom: 16px;
-        left: 8%;
-        width: 84%;
-        height: 30px;
-        transform: translateY(10px);
-        opacity: 0;
-        transition: transform 0.3s cubic-bezier(0.2, 1, 0.3, 1), opacity 0.3s ease;
-    }
-    
-    .similar-card .card-hover-actions .card-action-btn svg {
-        width: 14px;
-        height: 14px;
-    }
-    
-    .similar-card.mobile-active .card-hover-actions {
-        opacity: 1;
-        transform: translateY(0);
-        pointer-events: auto;
-    }
-}
 
 /* ==========================================================================
    WATCH TRAILER SECTION & CARDS

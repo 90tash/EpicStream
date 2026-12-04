@@ -106,8 +106,7 @@
     filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
 }
 
-.browse-meta,
-.card-meta {
+.browse-meta {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -119,14 +118,6 @@
 .browse-meta .rating svg {
     color: var(--accent);
     flex-shrink: 0;
-}
-
-.card-meta svg {
-    color: var(--accent);
-    flex-shrink: 0;
-    width: 11px;
-    height: 11px;
-    margin-top: -1px;
 }
 
 .browse-meta span {
@@ -432,57 +423,13 @@
 }
 
 .history-play-btn {
-    --history-play-reveal: 0;
     padding: 0;
     cursor: pointer;
 }
 
 .history-play-btn:focus-visible {
-    --history-play-reveal: 1;
     outline: 2px solid var(--accent);
     outline-offset: -3px;
-}
-
-.history-card .history-play-btn img {
-    transform: scale(calc(1 + 0.04 * var(--history-play-reveal)));
-    filter: blur(calc(0.8px * var(--history-play-reveal))) brightness(calc(1 - 0.22 * var(--history-play-reveal)));
-    transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 300ms ease;
-}
-
-.history-play-indicator {
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    display: grid;
-    place-items: center;
-    color: #fff;
-    opacity: var(--history-play-reveal);
-    pointer-events: none;
-    transition: opacity 300ms ease;
-}
-
-.history-play-indicator svg {
-    transform: scale(calc(0.8 + 0.2 * var(--history-play-reveal)));
-    filter: drop-shadow(0 3px 6px rgb(0 0 0 / 60%)) drop-shadow(0 3px 10px rgb(255 255 255 / 60%));
-    transition: transform 300ms ease;
-}
-
-@media (hover: hover) {
-    .history-card:hover .history-play-btn {
-        --history-play-reveal: 1;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .history-card .history-play-btn img,
-    .history-play-indicator svg {
-        transform: none;
-        transition: none;
-    }
-
-    .history-play-indicator {
-        transition: none;
-    }
 }
 
 .card-progress-bar {
@@ -766,47 +713,6 @@
     transition: transform 0.8s cubic-bezier(0.2, 1, 0.3, 1), filter 0.4s cubic-bezier(0.2, 1, 0.3, 1);
 }
 
-.browse-card:not(.home-media-card, .history-card):hover img,
-.browse-card:has(.force-show) img {
-    transform: scale(1.06); /* Even subtler zoom for premium feel */
-    filter: brightness(0.55); /* Dim the card when hover actions appear */
-}
-
-.card-title {
-    margin-top: 6px; /* Standardized compact spacing */
-    font-size: 14px;
-    font-weight: 600;
-    color: #f1f5f9;
-    line-height: 1.25;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    padding: 0 4px;
-    transition: color 0.2s ease;
-}
-
-.browse-card:hover .card-title {
-    color: var(--accent);
-}
-
-.card-meta {
-    margin-top: 2px; /* Standardized compact spacing */
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #64748b;
-    font-size: 12px;
-    font-weight: 500;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    padding: 0 4px;
-}
-
-.card-meta svg {
-    color: var(--accent);
-}
-
 /* Top 10 Premium Vertical Layout */
 .top-ten-slider {
     padding-left: 0;
@@ -895,29 +801,6 @@
 
 .top-ten-card:hover .rank-ribbon {
     background-color: #e4e5e7; /* Slight glow on hover instead of zoom */
-}
-
-.top-ten-card .card-title {
-    margin-top: 6px; /* Compact spacing */
-    font-size: 14px;
-    font-weight: 600; /* Semi-bold */
-    line-height: 1.25;
-    color: #f1f5f9;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    padding: 0 4px;
-}
-
-.top-ten-card .card-meta {
-    margin-top: 2px; /* Compact spacing */
-    font-size: 12px;
-    font-weight: 500;
-    color: #64748b; /* Muted slate gray */
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    padding: 0 4px;
 }
 
 /* Rank Number Fallback for non-top-ten rows */
@@ -1329,295 +1212,7 @@
     animation: skeletonShimmer 2s infinite linear;
 }
 
-/* Card Status Badge (Upcoming / In Cinemas / Airing Now) */
-.card-status-badge {
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 10;
-    font-size: 9.5px;
-    font-weight: 500;
-    color: #000;
-    text-transform: none;
-    letter-spacing: 0.05em;
-    padding: 5px 12px;
-    line-height: 1.2;
-    text-align: center;
-    pointer-events: none;
-    transition: background-color 0.3s ease, transform 0.3s ease, opacity 0.25s ease-in-out;
-    width: max-content;
-    
-    /* Curved edges only at top left and right */
-    border-top-left-radius: 8px;
-    border-top-right-radius: 8px;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-    
-    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.35);
-}
-
-.card-status-badge.status-upcoming {
-    background: #ffffff;
-}
-
-.card-status-badge.status-incinemas {
-    background: #ffffff;
-}
-
-.card-status-badge.status-airing {
-    background: #ffffff;
-}
-
-.card-status-badge.status-newseason {
-    background: #ffffff;
-}
-
-.browse-card:not(.home-media-card):hover .card-status-badge,
-.browse-card.mobile-active .card-status-badge,
-.browse-card:has(.force-show) .card-status-badge {
-    opacity: 0;
-    pointer-events: none;
-}
-
-
-
-/* Screenshot-style Card Hover Actions */
-.card-hover-actions {
-    position: absolute;
-    bottom: 12px;
-    left: 8%;
-    width: 84%;
-    display: flex;
-    background: rgba(15, 15, 15, 0.95);
-    border: 1px solid rgba(255,255,255,0.15);
-    border-radius: 12px;
-    opacity: 0;
-    transition: opacity 0.2s ease-in-out;
-    pointer-events: none;
-    z-index: 10;
-    height: 38px;
-    overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-}
-
-.browse-card:hover .card-hover-actions,
-.card-hover-actions.force-show {
-    opacity: 1;
-    pointer-events: auto;
-}
-
-.card-action-btn {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    border: none;
-    border-right: 1px solid rgba(255,255,255,0.15);
-    color: #e0e0e0;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    padding: 0;
-    height: 100%;
-    border-radius: 0;
-}
-
-.card-action-btn:last-child {
-    border-right: none;
-}
-
-.card-action-btn:hover {
-    color: #fff;
-    background: rgba(255,255,255,0.1);
-}
-
-.card-action-btn.liked {
-    color: #ff3b30;
-}
-
-.card-action-btn.liked:hover {
-    background: rgba(255, 59, 48, 0.15);
-}
-
-.home-media-card {
-    --home-card-radius: 8px;
-    --home-card-motion: 240ms cubic-bezier(0.2, 0.7, 0.3, 1);
-    --home-card-open: 0;
-    --home-card-panel-surface: #0a0a0a;
-    --home-card-panel-outline: rgb(255 255 255 / 16%);
-    gap: 0;
-}
-
-.home-media-card.top-ten-card {
-    --home-card-radius: 10px;
-}
-
-.home-media-card .home-card-poster {
-    isolation: isolate;
-    padding: 0;
-    border-radius: var(--home-card-radius) var(--home-card-radius)
-        var(--home-card-poster-bottom-radius, var(--home-card-radius))
-        var(--home-card-poster-bottom-radius, var(--home-card-radius));
-    border-inline-color: var(--home-card-panel-border, rgb(255 255 255 / 5%));
-    cursor: pointer;
-    transition: border-radius var(--home-card-motion), border-color var(--home-card-motion), box-shadow var(--home-card-motion);
-}
-
-.home-media-card img {
-    transform: scale(calc(1 + 0.06 * var(--home-card-open)));
-    filter: brightness(calc(1 - 0.45 * var(--home-card-open)));
-    transition: transform var(--home-card-motion), filter var(--home-card-motion);
-}
-
-.home-media-card .card-status-badge {
-    opacity: calc(1 - var(--home-card-open));
-    transition: opacity var(--home-card-motion);
-}
-
-.home-media-card :is(.home-card-poster, .card-action-btn):focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: -3px;
-}
-
-.home-media-card:is(.mobile-active, :has(:focus-visible)) {
-    --home-card-open: 1;
-    --home-card-actions-visibility: visible;
-    --home-card-actions-pointer: auto;
-    --home-card-panel-bg: var(--home-card-panel-surface);
-    --home-card-panel-border: var(--home-card-panel-outline);
-    --home-card-poster-bottom-radius: 0px;
-}
-
-@media (hover: hover) {
-    .home-media-card:hover {
-        --home-card-open: 1;
-        --home-card-actions-visibility: visible;
-        --home-card-actions-pointer: auto;
-        --home-card-panel-bg: var(--home-card-panel-surface);
-        --home-card-panel-border: var(--home-card-panel-outline);
-        --home-card-poster-bottom-radius: 0px;
-    }
-}
-
-.home-card-panel {
-    position: relative;
-    align-self: stretch;
-    z-index: 3;
-}
-
-.home-card-actions {
-    position: absolute;
-    inset-inline: 0;
-    bottom: 100%;
-    display: flex;
-    height: 38px;
-    visibility: var(--home-card-actions-visibility, hidden);
-    opacity: var(--home-card-open);
-    pointer-events: var(--home-card-actions-pointer, none);
-    background: var(--home-card-panel-surface);
-    border: 1px solid var(--home-card-panel-outline);
-    border-bottom: 0;
-    overflow: hidden;
-    transition: opacity var(--home-card-motion), visibility var(--home-card-motion);
-}
-
-.home-card-summary {
-    display: grid;
-    gap: 4px;
-    padding: 7px 10px;
-    background: var(--home-card-panel-bg, transparent);
-    border: 1px solid var(--home-card-panel-border, transparent);
-    border-radius: 0 0 var(--home-card-radius) var(--home-card-radius);
-    transition: background-color var(--home-card-motion), border-color var(--home-card-motion);
-}
-
-.home-card-title {
-    overflow: hidden;
-    color: #f1f5f9;
-    font-size: 14px;
-    font-weight: 650;
-    line-height: 1.25;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.home-card-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 2px 6px;
-    color: #a1a1aa;
-    font-size: 12px;
-    line-height: 1.25;
-}
-
-.home-card-meta > span {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-}
-
-.home-card-meta > span + span::before {
-    content: "";
-    width: 3px;
-    height: 3px;
-    margin-inline-end: 2px;
-    border-radius: 50%;
-    background: currentColor;
-}
-
 @media (max-width: 768px) {
-    .home-media-card .home-card-poster {
-        border-radius: var(--home-card-radius);
-    }
-
-    .home-card-panel {
-        position: absolute;
-        inset: auto 0 0;
-    }
-
-    .home-card-actions {
-        height: 36px;
-    }
-
-    .home-card-summary {
-        padding: 6px 10px;
-    }
-
-    .home-card-title {
-        font-size: 13px;
-    }
-
-    .home-card-meta {
-        font-size: 10px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .home-media-card :is(.home-card-poster, img, .card-status-badge, .home-card-actions, .home-card-summary) {
-        transition: none;
-    }
-
-    .home-media-card img {
-        transform: none;
-    }
-}
-
-/* Card Mobile Info Styling (hidden by default on desktop, shown on mobile) */
-.card-mobile-info-container {
-    display: none;
-}
-
-@media (max-width: 768px) {
-    /* Hide the title & rating below the card on mobile */
-    .browse-card .card-title,
-    .browse-card .card-meta,
-    .card-status-badge {
-        display: none !important;
-    }
-
-    /* Add a low-density gradient overlay inside the card image wrapper on mobile */
     .card-img-wrapper::after {
         content: "";
         position: absolute;
@@ -1625,110 +1220,6 @@
         background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.35) 45%, transparent 75%);
         pointer-events: none;
         z-index: 2;
-    }
-    
-    /* Position info container inside the card wrapper */
-    .card-mobile-info-container {
-        display: flex;
-        flex-direction: column;
-        position: absolute;
-        bottom: 8px;
-        left: 10px;
-        right: 10px;
-        z-index: 5;
-        text-align: left;
-        pointer-events: none;
-        transition: transform 0.35s cubic-bezier(0.2, 1, 0.3, 1);
-    }
-    
-    /* Title styling: bold, slightly dim, above metadata */
-    .card-mobile-title {
-        font-size: 13px;
-        font-weight: 700;
-        color: #ffffff;
-        opacity: 0.9;
-        line-height: 1.25;
-        margin-bottom: 2px;
-        transition: transform 0.35s cubic-bezier(0.2, 1, 0.3, 1);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    /* Metadata styling: dim, small, below the title */
-    .card-mobile-meta {
-        font-size: 10px;
-        font-weight: 500;
-        color: rgba(255, 255, 255, 0.7);
-        opacity: 0.8;
-        transition: opacity 0.25s ease, transform 0.25s ease;
-        letter-spacing: 0;
-        margin-top: 2px;
-        display: flex;
-        align-items: center;
-        flex-wrap: nowrap;
-        gap: 3px;
-        white-space: nowrap;
-    }
-
-    .card-mobile-meta > :last-child {
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-    
-    .mobile-rating-wrapper {
-        display: inline-flex;
-        align-items: center;
-        flex-shrink: 0;
-        gap: 2px;
-        vertical-align: middle;
-    }
-    
-    .mobile-rating-star {
-        color: #ffffff;
-        display: inline-block;
-    }
-    
-    /* Smooth sliding animation when active / hover:
-       - Metadata below the title fades out
-       - Title moves up smoothly
-       - Hover action bar appears below the title */
-    .browse-card.mobile-active .card-mobile-meta {
-        opacity: 0;
-        transform: translateY(5px);
-    }
-    
-    .browse-card.mobile-active .card-mobile-title {
-        transform: translateY(-34px);
-        opacity: 1;
-        text-align: center;
-        width: 100%;
-        white-space: normal;
-        overflow: visible;
-        text-overflow: clip;
-    }
-    
-    /* Adjust actions bar for mobile view to sit under the shifted title */
-    .browse-card .card-hover-actions {
-        bottom: 16px;
-        left: 8%;
-        width: 84%;
-        height: 30px;
-        transform: translateY(10px);
-        opacity: 0;
-        transition: transform 0.3s cubic-bezier(0.2, 1, 0.3, 1), opacity 0.3s ease;
-    }
-    
-    .browse-card .card-hover-actions .card-action-btn svg {
-        width: 14px;
-        height: 14px;
-    }
-    
-    .browse-card.mobile-active .card-hover-actions {
-        opacity: 1;
-        transform: translateY(0);
-        pointer-events: auto;
     }
 }
 

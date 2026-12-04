@@ -11,6 +11,7 @@ import {
     tmdbGetSeason,
 } from "../utils/tmdb";
 import { addToHistory, updateHistoryProgress, getHistory, getWatchedEpisodes } from "../utils/history";
+import CardCue from "../components/CardCue";
 // import { isAnime, fetchAnilistAnimeList, findBestAnilistMatch } from "../utils/anilist";
 import "./watchPage.css";
 
@@ -1120,7 +1121,7 @@ const WatchPage = () => {
                                         <button
                                             key={item.id}
                                             type="button"
-                                            className={`watch-sidebar-episode-card ${isActive ? "active" : ""} ${isWatched ? "watched" : ""}`}
+                                            className={`watch-sidebar-episode-card card-interaction ${isActive ? "active" : ""} ${isWatched ? "watched" : ""}`}
                                             onClick={() => {
                                                 navigateToEpisode(item.episode_number);
                                                 if (window.innerWidth < 768) {
@@ -1128,21 +1129,15 @@ const WatchPage = () => {
                                                 }
                                             }}
                                         >
-                                            <div className="watch-sidebar-episode-thumb">
+                                            <div className="watch-sidebar-episode-thumb card-artwork">
                                                 <img
                                                     src={imageUrl(item.still_path || details?.still_path || details?.backdrop_path || details?.poster_path, "w300", "/hero.png")}
                                                     alt=""
                                                     loading="lazy"
-                                                    className={`${isActive ? "is-playing-img" : ""} ${!hasStill ? "fallback-thumb-img" : ""}`}
+                                                    className={!hasStill ? "fallback-thumb-img" : ""}
                                                 />
                                                 {!hasStill && <div className="fallback-thumb-gradient" />}
-                                                {isActive && (
-                                                    <div className="watch-sidebar-play-icon">
-                                                        <svg viewBox="0 0 24 24" width="32" height="32" fill="var(--accent)">
-                                                            <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86a1 1 0 0 0-1.5.86z" />
-                                                        </svg>
-                                                    </div>
-                                                )}
+                                                <CardCue action="play" />
                                                 {isWatched && (
                                                     <div className="watched-badge" title="Watched">
                                                         <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

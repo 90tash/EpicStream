@@ -1,0 +1,52 @@
+.card-interaction {
+    --card-engaged: 0;
+    --card-motion: 300ms ease;
+}
+
+.card-interaction:is(.mobile-active, :focus-visible, :has(:focus-visible)):not(.editing) {
+    --card-engaged: 1;
+}
+
+@media (hover: hover) {
+    .card-interaction:hover:not(.editing) {
+        --card-engaged: 1;
+    }
+}
+
+.card-artwork {
+    position: relative;
+    overflow: hidden;
+}
+
+.card-interaction .card-artwork > img {
+    transform: scale(calc(1 + 0.04 * var(--card-engaged)));
+    filter: blur(calc(0.8px * var(--card-engaged))) brightness(calc(var(--card-base-brightness, 1) - var(--card-dimming, 0.22) * var(--card-engaged)));
+    transition: transform var(--card-motion), filter var(--card-motion);
+}
+
+.card-cue {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    opacity: var(--card-engaged);
+    pointer-events: none;
+    transition: opacity var(--card-motion);
+}
+
+.card-cue > svg {
+    transform: scale(calc(0.8 + 0.2 * var(--card-engaged)));
+    filter: drop-shadow(0 3px 6px rgb(0 0 0 / 60%)) drop-shadow(0 3px 10px rgb(255 255 255 / 60%));
+    transition: transform var(--card-motion);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card-interaction .card-artwork > img,
+    .card-cue,
+    .card-cue > svg {
+        transform: none;
+        transition: none;
+    }
+}
