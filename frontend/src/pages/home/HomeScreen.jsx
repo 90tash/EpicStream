@@ -154,20 +154,30 @@ const HistoryCard = ({ item, openWatch, openDetails, onRemove, isEditing }) => {
             className={`browse-card history-card ${isEditing ? "editing" : ""}`} 
             key={`history-${item.id}`}
         >
-            <div className="card-img-wrapper" onClick={() => openWatch(item)}>
+            <button
+                type="button"
+                className="card-img-wrapper history-play-btn"
+                aria-label={`Resume ${getTitle(item)}`}
+                onClick={() => openWatch(item)}
+            >
                 {bannerUrl && (
                     <img 
                         src={bannerUrl} 
-                        alt={item.title} 
+                        alt=""
                         loading="lazy"
                     />
                 )}
-                {progress > 0 && (
-                    <div className="card-progress-bar">
-                        <div className="progress-fill" style={{ width: `${progress}%` }} />
-                    </div>
+                {!isEditing && (
+                    <span className="history-play-indicator" aria-hidden="true">
+                        <Play size={32} fill="currentColor" />
+                    </span>
                 )}
-            </div>
+                {progress > 0 && (
+                    <span className="card-progress-bar">
+                        <span className="progress-fill" style={{ width: `${progress}%` }} />
+                    </span>
+                )}
+            </button>
             
             {isEditing ? (
                 <button 
@@ -671,7 +681,7 @@ const HomeScreen = () => {
     };
 
     const openWatch = (item) => {
-        const type = getMediaType(item);
+        const type = item.type || getMediaType(item);
         const season = item.season || 1;
         const episode = item.episode || 1;
         const path = type === "movie" ? `/watch/movie/${item.id}` : `/watch/tv/${item.id}?season=${season}&episode=${episode}`;

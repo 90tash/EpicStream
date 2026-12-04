@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Star, ChevronDown, LayoutGrid, Plus, Check, 
 import "./movieTvDetails.css";
 import toast from "react-hot-toast";
 import ListModal from "../components/ListModal";
+import useScrollArrows from "../hooks/useScrollArrows";
 import { getTitle, imageUrl, tmdbFetch, tmdbGetSeason, tmdbGetRecommendations, tmdbGetImages, prioritizeSimilarContent, getStatusLabel, getRating, getYear, formatMediaType, getReleaseCountdownInfo, getMediaType } from "../utils/tmdb";
 import { addToHistory, getWatchedEpisodes, removeEpisodeWatched, getHistory, removeFromHistory } from "../utils/history";
 import { useWatchlistStore } from "../stores/watchlist";
@@ -342,32 +343,14 @@ const TvDetails = () => {
     }, [showListDropdown]);
 
     const seasonRef = useRef(null);
-    const castSliderRef = useRef(null);
     const episodeSliderRef = useRef(null);
-    const similarSliderRef = useRef(null);
-
-    const scrollCast = (direction) => {
-        if (!castSliderRef.current) return;
-        const { scrollLeft, clientWidth } = castSliderRef.current;
-        castSliderRef.current.scrollTo({
-            left: direction === "left" ? scrollLeft - clientWidth : scrollLeft + clientWidth,
-            behavior: "smooth",
-        });
-    };
+    const castSlider = useScrollArrows(cast.length);
+    const similarSlider = useScrollArrows(similarTv.length, 0.75);
 
     const scrollEpisodes = (direction) => {
         if (!episodeSliderRef.current) return;
         const { scrollLeft, clientWidth } = episodeSliderRef.current;
         episodeSliderRef.current.scrollTo({
-            left: direction === "left" ? scrollLeft - clientWidth * 0.75 : scrollLeft + clientWidth * 0.75,
-            behavior: "smooth",
-        });
-    };
-
-    const scrollSimilar = (direction) => {
-        if (!similarSliderRef.current) return;
-        const { scrollLeft, clientWidth } = similarSliderRef.current;
-        similarSliderRef.current.scrollTo({
             left: direction === "left" ? scrollLeft - clientWidth * 0.75 : scrollLeft + clientWidth * 0.75,
             behavior: "smooth",
         });
@@ -1122,7 +1105,8 @@ const TvDetails = () => {
                                 <button 
                                     type="button" 
                                     className="nav-arrow-btn" 
-                                    onClick={() => scrollCast("left")}
+                                    disabled={!castSlider.edges.left}
+                                    onClick={() => castSlider.scroll(-1)}
                                     aria-label="Scroll cast left"
                                 >
                                     <ChevronLeft size={16} />
@@ -1130,7 +1114,8 @@ const TvDetails = () => {
                                 <button 
                                     type="button" 
                                     className="nav-arrow-btn" 
-                                    onClick={() => scrollCast("right")}
+                                    disabled={!castSlider.edges.right}
+                                    onClick={() => castSlider.scroll(1)}
                                     aria-label="Scroll cast right"
                                 >
                                     <ChevronRight size={16} />
@@ -1138,7 +1123,7 @@ const TvDetails = () => {
                             </div>
                         </div>
                         <div className="cast-slider-wrapper">
-                            <div className="cast-slider" ref={castSliderRef}>
+                            <div className="cast-slider" ref={castSlider.ref}>
                                 {cast.map((person) => (
                                     <div 
                                         key={person.id} 
@@ -1170,7 +1155,8 @@ const TvDetails = () => {
                                 <button 
                                     type="button" 
                                     className="nav-arrow-btn" 
-                                    onClick={() => scrollSimilar("left")}
+                                    disabled={!similarSlider.edges.left}
+                                    onClick={() => similarSlider.scroll(-1)}
                                     aria-label="Scroll similar shows left"
                                 >
                                     <ChevronLeft size={16} />
@@ -1178,7 +1164,8 @@ const TvDetails = () => {
                                 <button 
                                     type="button" 
                                     className="nav-arrow-btn" 
-                                    onClick={() => scrollSimilar("right")}
+                                    disabled={!similarSlider.edges.right}
+                                    onClick={() => similarSlider.scroll(1)}
                                     aria-label="Scroll similar shows right"
                                 >
                                     <ChevronRight size={16} />
@@ -1186,7 +1173,7 @@ const TvDetails = () => {
                             </div>
                         </div>
                         <div className="similar-slider-wrapper">
-                            <div className="similar-slider" ref={similarSliderRef}>
+                            <div className="similar-slider" ref={similarSlider.ref}>
                                 {similarTv.map((similar) => (
                                     <SimilarCard 
                                         key={similar.id} 

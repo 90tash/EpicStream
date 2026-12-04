@@ -2,6 +2,7 @@
 import { useState, useCallback, useEffect, useId, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import useScrollArrows from "../hooks/useScrollArrows";
 import { fetchNetworkCatalogPage } from "../utils/networkCatalog";
 import MediaCard from "./MediaCard";
 import "./networkBrowse.css";
@@ -178,32 +179,12 @@ function useNetworkCatalog(network, type, genreId) {
 }
 
 function NetworkRow({ label, network, catalog, cardActions }) {
-    const sliderRef = useRef(null);
-    const [edges, setEdges] = useState({ left: false, right: false });
     const headingId = useId();
     const sliderId = useId();
     const { items, loading, hasError, unavailable, retry, loadMore } = catalog;
+    const { ref: sliderRef, slider, edges, scroll: scrollRow } = useScrollArrows(items.length);
 
     useEffect(() => {
-        const slider = sliderRef.current;
-        if (!slider) return;
-        const updateEdges = () => {
-            const left = slider.scrollLeft > 1;
-            const right = slider.scrollLeft + slider.clientWidth < slider.scrollWidth - 1;
-            setEdges((previous) => previous.left === left && previous.right === right ? previous : { left, right });
-        };
-        const observer = new ResizeObserver(updateEdges);
-        observer.observe(slider);
-        slider.addEventListener("scroll", updateEdges, { passive: true });
-        updateEdges();
-        return () => {
-            observer.disconnect();
-            slider.removeEventListener("scroll", updateEdges);
-        };
-    }, [items.length]);
-
-    useEffect(() => {
-        const slider = sliderRef.current;
         const lastCard = slider?.lastElementChild;
         if (!loadMore || !lastCard) return;
 
@@ -214,13 +195,7 @@ function NetworkRow({ label, network, catalog, cardActions }) {
         }, { root: slider, rootMargin: "0px 120px 0px 0px" });
         observer.observe(lastCard);
         return () => observer.disconnect();
-    }, [items.length, loadMore]);
-
-    const scrollRow = (direction) => {
-        const slider = sliderRef.current;
-        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        slider.scrollBy({ left: direction * slider.clientWidth, behavior: reduceMotion ? "instant" : "smooth" });
-    };
+    }, [slider, items.length, loadMore]);
 
     return (
         <section className="network-catalog" aria-labelledby={headingId}>
@@ -367,7 +342,7 @@ function NetworkGenrePicker({ value, onChange }) {
 
 const NetworkBrowse = (cardActions) => {
     const [params, setParams] = useSearchParams();
-    const pickerRef = useRef(null);
+    const { ref: pickerRef, edges: pickerEdges, scroll: scrollPicker } = useScrollArrows(NETWORKS.length);
     const pickerId = useId();
     const selectedNetwork = NETWORKS.find((network) => network.id === params.get("network")) ?? NETWORKS[0];
     const genreParam = params.get("genre");
@@ -387,13 +362,6 @@ const NetworkBrowse = (cardActions) => {
         setParams(next, { preventScrollReset: true });
     };
 
-    const scrollPicker = (direction) => {
-        const picker = pickerRef.current;
-        if (!picker) return;
-        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        picker.scrollBy({ left: picker.clientWidth * direction, behavior: reduceMotion ? "instant" : "smooth" });
-    };
-
     return (
         <section className="network-browse-wrapper">
             <div className="network-browse-section">
@@ -401,11 +369,11 @@ const NetworkBrowse = (cardActions) => {
                     <h1>Browse by Network</h1>
                     <div className="slider-nav-arrows network-picker-arrows">
                         <button type="button" className="nav-arrow-btn" aria-controls={pickerId}
-                            aria-label="Scroll networks left" onClick={() => scrollPicker(-1)}>
+                            aria-label="Scroll networks left" disabled={!pickerEdges.left} onClick={() => scrollPicker(-1)}>
                             <ChevronLeft size={16} aria-hidden="true" />
                         </button>
                         <button type="button" className="nav-arrow-btn" aria-controls={pickerId}
-                            aria-label="Scroll networks right" onClick={() => scrollPicker(1)}>
+                            aria-label="Scroll networks right" disabled={!pickerEdges.right} onClick={() => scrollPicker(1)}>
                             <ChevronRight size={16} aria-hidden="true" />
                         </button>
                     </div>
