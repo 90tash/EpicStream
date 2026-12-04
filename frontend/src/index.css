@@ -23,6 +23,12 @@
     --accent-dark: #8a8e98;
 }
 
+@media (width > 900px) {
+    :root {
+        --home-gutter: clamp(24px, 2.8vw, 64px);
+    }
+}
+
 @media (max-width: 640px) {
     :root {
         --home-gutter: 16px;

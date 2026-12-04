@@ -181,6 +181,7 @@ function NetworkRow({ label, network, catalog, cardActions }) {
     const sliderRef = useRef(null);
     const [edges, setEdges] = useState({ left: false, right: false });
     const headingId = useId();
+    const sliderId = useId();
     const { items, loading, hasError, unavailable, retry, loadMore } = catalog;
 
     useEffect(() => {
@@ -223,22 +224,26 @@ function NetworkRow({ label, network, catalog, cardActions }) {
 
     return (
         <section className="network-catalog" aria-labelledby={headingId}>
-            <h2 id={headingId} className="section-title">{label} on <span style={{ color: network.accent }}>{network.name}</span></h2>
+            <div className="network-catalog-heading">
+                <h2 id={headingId} className="section-title">{label} on <span style={{ color: network.accent }}>{network.name}</span></h2>
+                {items.length > 0 && (
+                    <div className="slider-nav-arrows">
+                        <button type="button" className="nav-arrow-btn" aria-controls={sliderId}
+                            aria-label={`Scroll ${label} left`} disabled={!edges.left} onClick={() => scrollRow(-1)}>
+                            <ChevronLeft size={16} aria-hidden="true" />
+                        </button>
+                        <button type="button" className="nav-arrow-btn" aria-controls={sliderId}
+                            aria-label={`Scroll ${label} right`} disabled={!edges.right} onClick={() => scrollRow(1)}>
+                            <ChevronRight size={16} aria-hidden="true" />
+                        </button>
+                    </div>
+                )}
+            </div>
             {items.length > 0 && (
                 <div className="slider-wrapper network-slider-wrapper">
-                    {edges.left && (
-                        <button type="button" className="row-arrow left" onClick={() => scrollRow(-1)} aria-label={`Scroll ${label} left`}>
-                            <ChevronLeft size={36} aria-hidden="true" />
-                        </button>
-                    )}
-                    <div className="browse-slider network-results" ref={sliderRef} tabIndex={0} aria-labelledby={headingId}>
+                    <div id={sliderId} className="browse-slider network-results" ref={sliderRef} tabIndex={0} aria-labelledby={headingId}>
                         {items.map((item) => <MediaCard key={`${item.media_type}/${item.id}`} item={item} {...cardActions} />)}
                     </div>
-                    {edges.right && (
-                        <button type="button" className="row-arrow right" onClick={() => scrollRow(1)} aria-label={`Scroll ${label} right`}>
-                            <ChevronRight size={36} aria-hidden="true" />
-                        </button>
-                    )}
                 </div>
             )}
             {loading ? (

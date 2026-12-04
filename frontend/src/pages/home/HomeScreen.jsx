@@ -209,6 +209,8 @@ const HistoryCard = ({ item, openWatch, openDetails, onRemove, isEditing }) => {
 
 const MovieCard = ({ item, row, index, openDetails, onAddToList, onWatchTrailer, activeListItemId }) => {
     const type = getMediaType(item);
+    const title = getTitle(item);
+    const year = getYear(item);
     const rating = getRating(item);
     const statusLabel = getStatusLabel(item);
     const countdownInfo = getReleaseCountdownInfo(item.release_date || item.first_air_date);
@@ -264,7 +266,7 @@ const MovieCard = ({ item, row, index, openDetails, onAddToList, onWatchTrailer,
     }, [isMobileActive]);
 
     const handleCardClick = (e) => {
-        if (window.innerWidth <= 768) {
+        if (e.detail > 0 && window.innerWidth <= 768) {
             if (!isMobileActive) {
                 e.preventDefault();
                 setIsMobileActive(true);
@@ -277,18 +279,16 @@ const MovieCard = ({ item, row, index, openDetails, onAddToList, onWatchTrailer,
     const isCardActive = isMobileActive || isListOpen;
 
     return (
-        <button
-            type="button"
+        <article
             ref={cardRef}
-            className={`browse-card ${row.topTen ? "top-ten-card" : ""} ${isCardActive ? "mobile-active" : ""}`}
-            key={`${row.title}-${item.id}-${type}`}
+            className={`browse-card home-media-card${row.topTen ? " top-ten-card" : ""}${isCardActive ? " mobile-active" : ""}`}
             onClick={handleCardClick}
         >
             {row.topTen && <RankRibbon position={index + 1} label="TOP" />}
-            <div className="card-img-wrapper">
+            <button type="button" className="card-img-wrapper home-card-poster" aria-label={`Details for ${title}`}>
                 <img 
                     src={imageUrl(item.poster_path || item.backdrop_path, "w500")} 
-                    alt={getTitle(item)} 
+                    alt=""
                     loading="lazy"
                 />
                 {statusLabel && (
@@ -296,25 +296,11 @@ const MovieCard = ({ item, row, index, openDetails, onAddToList, onWatchTrailer,
                         {statusLabel.text}
                     </span>
                 )}
-                {/* Mobile view info overlay */}
-                <div className="card-mobile-info-container">
-                    <div className="card-mobile-title">{getTitle(item)}</div>
-                    <div className="card-mobile-meta">
-                        {rating && parseFloat(rating) > 0 && (
-                            <span className="mobile-rating-wrapper">
-                                <Star size={10} fill="currentColor" className="mobile-rating-star" />
-                                <span className="rating-mono">{rating}</span> • 
-                            </span>
-                        )}
-                        {((item.release_date || item.first_air_date || "").slice(0, 4)) && (
-                            <span>{(item.release_date || item.first_air_date || "").slice(0, 4)} • </span>
-                        )}
-                        <span>{type === "movie" ? "Movie" : "TV Show"}</span>
-                    </div>
-                </div>
-
-                <div className={`card-hover-actions${isCardActive ? ' force-show' : ''}`}>
+            </button>
+            <div className="home-card-panel">
+                <div className="home-card-actions" role="group" aria-label={`Actions for ${title}`}>
                     <button 
+                        type="button"
                         className="card-action-btn hover-play-btn"
                         title={isUpcoming ? "Watch Trailer" : "Play"}
                         aria-label={isUpcoming ? "Watch Trailer" : "Play"}
@@ -323,6 +309,7 @@ const MovieCard = ({ item, row, index, openDetails, onAddToList, onWatchTrailer,
                         <Play size={16} fill="currentColor" />
                     </button>
                     <button 
+                        type="button"
                         className="card-action-btn"
                         title="Info"
                         onClick={(e) => { e.stopPropagation(); openDetails(item); }}
@@ -331,14 +318,18 @@ const MovieCard = ({ item, row, index, openDetails, onAddToList, onWatchTrailer,
                     </button>
                     {!isUpcoming && (
                         <button 
+                            type="button"
                             className="card-action-btn"
                             title={isWatched ? "Remove from Watched" : "Mark as Watched"}
+                            aria-label="Watched"
+                            aria-pressed={isWatched}
                             onClick={handleWatched}
                         >
                             <Eye size={16} color={isWatched ? "#4cd964" : "currentColor"} />
                         </button>
                     )}
                     <button 
+                        type="button"
                         className="card-action-btn"
                         title="Add to List"
                         onClick={(e) => { e.stopPropagation(); if(onAddToList) { const rect = e.currentTarget.getBoundingClientRect(); onAddToList({ item, rect }); } }}
@@ -346,25 +337,18 @@ const MovieCard = ({ item, row, index, openDetails, onAddToList, onWatchTrailer,
                         <Plus size={16} />
                     </button>
                 </div>
+                <div className="home-card-summary">
+                    <span className="home-card-title">{title}</span>
+                    <span className="home-card-meta">
+                        {rating && (
+                            <span><Star size={12} fill="currentColor" aria-hidden="true" /> {rating}</span>
+                        )}
+                        {year && <span>{year}</span>}
+                        <span>{formatMediaType(type)}</span>
+                    </span>
+                </div>
             </div>
-            <span className="card-title">{getTitle(item)}</span>
-            <span className="card-meta">
-                {rating && (
-                    <>
-                        <Star size={13} fill="currentColor" />
-                        {rating}
-                        <span className="dot" />
-                    </>
-                )}
-                {getYear(item) && (
-                    <>
-                        {getYear(item)}
-                        <span className="dot" />
-                    </>
-                )}
-                {formatMediaType(type)}
-            </span>
-        </button>
+        </article>
     );
 };
 

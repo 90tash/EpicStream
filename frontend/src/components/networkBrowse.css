@@ -183,8 +183,29 @@
     margin-top: 28px;
 }
 
-.network-catalog .section-title {
+.network-catalog-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.network-catalog-heading .section-title {
     display: block;
+    margin: 0;
+}
+
+.network-catalog-heading .slider-nav-arrows {
+    flex-shrink: 0;
+}
+
+.network-catalog-heading .nav-arrow-btn:disabled {
+    background: rgb(255 255 255 / 5%);
+    border-color: rgb(255 255 255 / 10%);
+    opacity: 0.45;
+    cursor: default;
+    transform: none;
 }
 
 .network-slider-wrapper .browse-slider {
@@ -197,7 +218,6 @@
     margin-top: 8px;
 }
 
-.network-slider-wrapper .row-arrow:focus-visible,
 .network-results:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
