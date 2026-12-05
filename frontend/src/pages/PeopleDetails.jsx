@@ -1,19 +1,24 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
-import { Star } from "lucide-react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import "./peopleDetails.css";
-import { getTitle, imageUrl, tmdbFetch } from "../utils/tmdb";
-import CardCue from "../components/CardCue";
+import { imageUrl, tmdbFetch } from "../utils/tmdb";
+import ListModal from "../components/ListModal";
+import MediaCard from "../components/MediaCard";
+import TrailerModal from "../components/TrailerModal";
+import useTrailer from "../hooks/useTrailer";
 
 const PeopleDetails = () => {
   const { state } = useLocation();
   const { id } = useParams();
+  const navigate = useNavigate();
   
   const [details, setDetails] = useState(state?.person || null);
   const [allCredits, setAllCredits] = useState([]);
   const [isLoading, setIsLoading] = useState(!state?.person);
   const [showFullBiography, setShowFullBiography] = useState(false);
   const [mediaType, setMediaType] = useState("movie");
+  const [listModalItem, setListModalItem] = useState(null);
+  const { selectedTrailer, handleWatchTrailer, closeTrailer } = useTrailer();
 
   useEffect(() => {
     if (details?.name) {
@@ -208,41 +213,19 @@ const PeopleDetails = () => {
               </button>
             </div>
           </div>
-          <div className="credits-grid">
+          <div className="media-card-grid">
             {allCredits
               .filter((c) => c.media_type === mediaType)
               .slice(0, 20)
               .map((credit) => (
-                <Link
-                  key={credit.id + credit.media_type}
-                  className="credit-item card-interaction"
-                  to={`/${credit.media_type}/${credit.id}`}
-                  state={{ movie: credit }}
-                >
-                  <div className="card-img-wrapper card-artwork">
-                    <img
-                      src={imageUrl(credit.poster_path, "w342")}
-                      alt=""
-                      loading="lazy"
-                    />
-                    <CardCue />
-                  </div>
-                  <p className="credit-title">{getTitle(credit)}</p>
-                  <div className="credit-meta">
-                    {credit.vote_average > 0 && (
-                      <span className="rating">
-                        <Star size={11} fill="currentColor" />
-                        {credit.vote_average.toFixed(1)}
-                      </span>
-                    )}
-                    {(credit.release_date || credit.first_air_date) && (
-                      <span>
-                        {credit.vote_average > 0 && <span className="bullet"> • </span>}
-                        {(credit.release_date || credit.first_air_date || "").slice(0, 4)}
-                      </span>
-                    )}
-                  </div>
-                </Link>
+                <MediaCard
+                  key={`${credit.media_type}/${credit.id}`}
+                  item={credit}
+                  openDetails={(item) => navigate(`/${item.media_type}/${item.id}`, { state: { movie: item } })}
+                  onAddToList={setListModalItem}
+                  onWatchTrailer={handleWatchTrailer}
+                  activeListItem={listModalItem?.item}
+                />
               ))}
           </div>
 
@@ -252,6 +235,11 @@ const PeopleDetails = () => {
           </div>
         </section>
       </main>
+      {listModalItem && (
+        <ListModal item={listModalItem.item} anchorRect={listModalItem.rect}
+          onClose={() => setListModalItem(null)} />
+      )}
+      <TrailerModal trailer={selectedTrailer} onClose={closeTrailer} />
     </div>
   );
 };

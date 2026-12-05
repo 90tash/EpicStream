@@ -1,3 +1,18 @@
+:root {
+    --media-card-width: clamp(160px, 14vw, 240px);
+}
+
+.media-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, min(100%, var(--media-card-width)));
+    align-items: start;
+    gap: 20px 14px;
+}
+
+.media-card-grid .media-card {
+    width: 100%;
+}
+
 /* Card Status Badge (Upcoming / In Cinemas / Airing Now) */
 .card-status-badge {
     position: absolute;
@@ -150,6 +165,7 @@
 
 .media-card-summary {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 4px;
     padding: 7px 10px;
     background: var(--media-card-panel-bg, transparent);
@@ -170,9 +186,9 @@
 
 .media-card-meta {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 2px 6px;
+    gap: 6px;
+    white-space: nowrap;
     color: #a1a1aa;
     font-size: 12px;
     line-height: 1.25;
@@ -181,16 +197,38 @@
 .media-card-meta > span {
     display: inline-flex;
     align-items: center;
+    flex-shrink: 0;
     gap: 4px;
+}
+
+.media-card-meta > span:last-child {
+    min-width: 0;
+    flex-shrink: 1;
+}
+
+.media-card-type {
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .media-card-meta > span + span::before {
     content: "";
     width: 3px;
     height: 3px;
+    flex-shrink: 0;
     margin-inline-end: 2px;
     border-radius: 50%;
     background: currentColor;
+}
+
+@media (max-width: 640px) {
+    :root {
+        --media-card-width: 35vw;
+    }
+
+    .media-card-grid {
+        column-gap: 12px;
+    }
 }
 
 @media (max-width: 768px) {
@@ -212,7 +250,7 @@
     }
 
     .media-card-summary {
-        padding: 6px 10px;
+        padding: 6px 8px;
     }
 
     .media-card-title {
@@ -221,6 +259,20 @@
 
     .media-card-meta {
         font-size: 10px;
+        gap: 4px;
+    }
+
+    .media-card-meta > span {
+        gap: 3px;
+    }
+
+    .media-card-meta svg {
+        width: 10px;
+        height: 10px;
+    }
+
+    .media-card-meta > span + span::before {
+        margin-inline-end: 0;
     }
 }
 

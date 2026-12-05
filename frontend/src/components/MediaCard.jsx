@@ -150,7 +150,7 @@ export default function MediaCard({ item, mediaType, position, rankLabel, classN
                             <span><Star size={12} fill="currentColor" aria-hidden="true" /> {rating}</span>
                         )}
                         {year && <span>{year}</span>}
-                        <span>{formatMediaType(type)}</span>
+                        <span><span className="media-card-type">{formatMediaType(type)}</span></span>
                     </span>
                 </div>
             </div>

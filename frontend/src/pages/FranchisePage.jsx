@@ -115,7 +115,7 @@ function FranchiseDetail({ franchise, saved, onSave }) {
                 </button>
             </header>
             {result?.items.length > 0 && (
-                <ol className="franchise-poster-grid" role="list">
+                <ol className="media-card-grid franchise-poster-grid" role="list">
                     {result.items.map((item, index) => (
                         <li key={`${item.media_type}/${item.id}`}>
                             <MediaCard
@@ -125,7 +125,6 @@ function FranchiseDetail({ franchise, saved, onSave }) {
                                 openDetails={(title) => navigate(`/${title.media_type}/${title.id}`, {
                                     state: { movie: title, type: title.media_type }
                                 })}
-                                openWatch={(title) => navigate(`/watch/${title.media_type}/${title.id}`)}
                                 onAddToList={setListModalItem}
                                 onWatchTrailer={handleWatchTrailer}
                                 activeListItem={listModalItem?.item}

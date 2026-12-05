@@ -665,8 +665,8 @@
 }
 
 .browse-card {
-    flex: 0 0 clamp(160px, 14vw, 240px); /* Narrower for portrait posters */
-    max-width: clamp(160px, 14vw, 240px);
+    flex: 0 0 var(--media-card-width);
+    max-width: var(--media-card-width);
     border: 0;
     padding: 0;
     background: transparent;
@@ -721,8 +721,6 @@
 }
 
 .browse-slider .top-ten-card {
-    flex: 0 0 clamp(160px, 14vw, 240px) !important; /* Restored slightly larger presence */
-    max-width: clamp(160px, 14vw, 240px) !important;
     margin-right: 0 !important;
     margin-left: 0 !important;
 }
@@ -1077,16 +1075,6 @@
     .section-title {
         font-size: 18px;
         margin-bottom: 14px;
-    }
-
-    .browse-card {
-        flex: 0 0 35vw; /* Much narrower to fit vertical posters well on mobile */
-        max-width: 35vw;
-    }
-
-    .browse-slider .top-ten-card {
-        flex: 0 0 35vw !important; /* Match regular card width for consistent vertical poster feel on mobile */
-        max-width: 35vw !important;
     }
 
     .row-arrow {

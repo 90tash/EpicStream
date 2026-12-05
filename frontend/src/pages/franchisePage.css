@@ -104,23 +104,15 @@
     color: var(--bg);
 }
 
-.franchise-grid,
-.franchise-poster-grid {
+.franchise-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: clamp(20px, 3vw, 40px) clamp(12px, 2vw, 28px);
 }
 
 .franchise-poster-grid {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(105px, 13vw, 200px)), 1fr));
-    gap: 20px 14px;
     list-style: none;
     padding: 0;
-}
-
-.franchise-title-card.browse-card {
-    max-width: none;
-    text-decoration: none;
 }
 
 .franchise-title-card.top-ten-card .rank-ribbon {

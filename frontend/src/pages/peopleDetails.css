@@ -227,98 +227,6 @@
     transform: translateX(100%);
 }
 
-.credits-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 24px;
-    width: 100%;
-}
-
-.credit-item {
-    text-decoration: none;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    text-align: left;
-    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-    will-change: transform;
-}
-
-.credit-item:active {
-    transform: scale(0.96) !important;
-    transition-duration: 0.1s;
-}
-
-.card-img-wrapper {
-    width: 100%;
-    aspect-ratio: 2 / 3;
-    border-radius: 8px;
-    overflow: hidden;
-    background: #111;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    position: relative;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    transition: box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
-}
-
-.credit-item:hover .card-img-wrapper {
-    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.6), 0 0 16px rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.18);
-}
-
-.credit-item img {
-    width: 100%;
-    height: 100%;
-    display: block;
-    object-fit: cover;
-    transition: transform 0.8s cubic-bezier(0.2, 1, 0.3, 1);
-}
-
-.credit-title {
-    margin-top: 6px;
-    font-size: 14px;
-    font-weight: 600;
-    color: #f1f5f9;
-    line-height: 1.25;
-    padding: 0 4px;
-    transition: color 0.2s ease;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.credit-item:hover .credit-title {
-    color: var(--accent);
-}
-
-.credit-meta {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: #64748b;
-    font-size: 11px;
-    font-weight: 500;
-    padding: 0 4px;
-    margin-top: 4px;
-}
-
-.credit-meta .rating {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    color: var(--accent);
-}
-
-.credit-meta .rating svg {
-    margin-bottom: 0.5px;
-}
-
-.credit-meta .bullet {
-    color: rgba(255, 255, 255, 0.15);
-    font-weight: bold;
-}
-
 /* ==========================================================================
    FILMOGRAPHY END SEPARATOR
    ========================================================================== */
@@ -461,11 +369,6 @@
         font-size: 12px;
     }
 
-    .credits-grid {
-        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-        gap: 14px;
-    }
-
     .filmography-end-separator {
         margin-top: 36px;
         margin-bottom: 16px;
@@ -482,9 +385,5 @@
         gap: 10px;
     }
 
-    .credits-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-    }
 }
 
