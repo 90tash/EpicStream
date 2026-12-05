@@ -765,6 +765,18 @@
     flex-direction: column;
 }
 
+.episodes-controls-row .season-dropdown-menu {
+    max-height: min(218px, 50dvh);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
+.episodes-controls-row .season-option {
+    flex-shrink: 0;
+}
+
 .season-option {
     width: 100%;
     min-height: 34px;

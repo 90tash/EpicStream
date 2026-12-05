@@ -185,18 +185,8 @@ const TvDetails = () => {
     }, [showListDropdown]);
 
     const seasonRef = useRef(null);
-    const episodeSliderRef = useRef(null);
     const castSlider = useScrollArrows(cast.length);
     const similarSlider = useScrollArrows(similarTv.length, 0.75);
-
-    const scrollEpisodes = (direction) => {
-        if (!episodeSliderRef.current) return;
-        const { scrollLeft, clientWidth } = episodeSliderRef.current;
-        episodeSliderRef.current.scrollTo({
-            left: direction === "left" ? scrollLeft - clientWidth * 0.75 : scrollLeft + clientWidth * 0.75,
-            behavior: "smooth",
-        });
-    };
 
     // Episodes & Seasons State
     const [selectedSeason, setSelectedSeason] = useState(null);
@@ -204,6 +194,7 @@ const TvDetails = () => {
     const [episodes, setEpisodes] = useState([]);
     const [isLoadingEpisodes, setIsLoadingEpisodes] = useState(false);
     const [watchedEpisodes, setWatchedEpisodes] = useState({});
+    const episodeSlider = useScrollArrows(isLoadingEpisodes ? 0 : episodes.length, 0.75);
 
     // Sync basic state from location
     useEffect(() => {
@@ -844,7 +835,8 @@ const TvDetails = () => {
                                 <button 
                                     type="button" 
                                     className="nav-arrow-btn" 
-                                    onClick={() => scrollEpisodes("left")}
+                                    disabled={isLoadingEpisodes || !episodeSlider.edges.left}
+                                    onClick={() => episodeSlider.scroll(-1)}
                                     aria-label="Scroll episodes left"
                                 >
                                     <ChevronLeft size={16} />
@@ -852,7 +844,8 @@ const TvDetails = () => {
                                 <button 
                                     type="button" 
                                     className="nav-arrow-btn" 
-                                    onClick={() => scrollEpisodes("right")}
+                                    disabled={isLoadingEpisodes || !episodeSlider.edges.right}
+                                    onClick={() => episodeSlider.scroll(1)}
                                     aria-label="Scroll episodes right"
                                 >
                                     <ChevronRight size={16} />
@@ -861,7 +854,7 @@ const TvDetails = () => {
                         </div>
                     </div>
 
-                    <div className="episode-list" ref={episodeSliderRef}>
+                    <div className="episode-list" ref={episodeSlider.ref}>
                         {isLoadingEpisodes ? (
                             <p style={{ width: '100%', textAlign: 'center', color: 'var(--muted)', padding: '40px 0', flexShrink: 0 }}>Loading episodes...</p>
                         ) : episodes.length > 0 ? (
