@@ -110,9 +110,14 @@
     gap: clamp(20px, 3vw, 40px) clamp(12px, 2vw, 28px);
 }
 
-.franchise-poster-grid {
+.media-card-grid.franchise-poster-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--media-card-width)), 1fr));
     list-style: none;
     padding: 0;
+}
+
+.franchise-poster-grid .media-card {
+    max-width: 100%;
 }
 
 .franchise-title-card.top-ten-card .rank-ribbon {
@@ -172,6 +177,12 @@
 @media (max-width: 880px) {
     .franchise-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .media-card-grid.franchise-poster-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
