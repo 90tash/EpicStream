@@ -111,13 +111,8 @@
 }
 
 .media-card-grid.franchise-poster-grid {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--media-card-width)), 1fr));
     list-style: none;
     padding: 0;
-}
-
-.franchise-poster-grid .media-card {
-    max-width: 100%;
 }
 
 .franchise-title-card.top-ten-card .rank-ribbon {
@@ -180,9 +175,9 @@
     }
 }
 
-@media (max-width: 640px) {
+@media (width > 640px) {
     .media-card-grid.franchise-poster-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--media-card-width)), 1fr));
     }
 }
 
