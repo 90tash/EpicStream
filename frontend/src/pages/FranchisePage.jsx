@@ -27,21 +27,18 @@ function FranchiseTile({ franchise, search }) {
     const [cover, setCover] = useState(null);
 
     useEffect(() => {
-        let active = true;
-        const loadCover = () => {
-            getFranchiseCover(franchise).then((item) => {
-                if (active) setCover(item?.backdrop_path || null);
-            }).catch(() => {});
-        };
+        const controller = new AbortController();
         const observer = new IntersectionObserver(([entry]) => {
             if (entry.isIntersecting) {
                 observer.disconnect();
-                loadCover();
+                getFranchiseCover(franchise, controller.signal).then((item) => {
+                    if (!controller.signal.aborted) setCover(item?.backdrop_path || item?.poster_path || null);
+                });
             }
         }, { rootMargin: '150px' });
         observer.observe(tile.current);
         return () => {
-            active = false;
+            controller.abort();
             observer.disconnect();
         };
     }, [franchise]);
