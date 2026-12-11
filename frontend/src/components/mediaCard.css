@@ -78,6 +78,10 @@
     border-right: none;
 }
 
+.card-action-btn.is-saved {
+    color: #fff;
+}
+
 .card-action-btn:hover {
     color: #fff;
     background: rgba(255,255,255,0.1);

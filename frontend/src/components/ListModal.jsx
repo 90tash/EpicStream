@@ -6,6 +6,8 @@ import { getMediaType } from "../utils/tmdb";
 
 const ListModal = ({ item, anchorRect, onClose }) => {
     const { customLists, toggleItemInList, getListsForItem, createList } = useCustomListsStore();
+    const itemId = item.id;
+    const inWatchlist = useWatchlistStore(state => state.isItemInList(itemId));
     
     const [isCreatingInline, setIsCreatingInline] = useState(false);
     const [newListNameInline, setNewListNameInline] = useState("");
@@ -13,7 +15,7 @@ const ListModal = ({ item, anchorRect, onClose }) => {
     const menuRef = useRef(null);
 
     const type = item.media_type || getMediaType(item);
-    const activeLists = getListsForItem(item.id);
+    const activeLists = getListsForItem(itemId);
 
     useEffect(() => {
         if (isCreatingInline && inlineInputRef.current) {
@@ -83,11 +85,11 @@ const ListModal = ({ item, anchorRect, onClose }) => {
             <div ref={menuRef} className="season-dropdown-menu lists-menu" onClick={(e) => e.stopPropagation()} style={menuStyle}>
                 <div className="dropdown-options">
                     <button 
-                        className={`season-option ${activeLists.includes("watchlist") ? 'active' : ''}`}
+                        className={`season-option ${inWatchlist ? 'active' : ''}`}
                         onClick={() => toggleItemInList("watchlist", item, type)}
                     >
                         <span className="season-option-text">My Watchlist</span>
-                        {activeLists.includes("watchlist") && <Check size={16} className="active-tick" />}
+                        {inWatchlist && <Check size={16} className="active-tick" />}
                     </button>
 
                     {customLists.map(list => (

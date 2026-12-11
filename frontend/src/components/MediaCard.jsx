@@ -1,9 +1,11 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Star, Play, Info, Eye, Plus, Film } from "lucide-react";
+import { Star, Play, Info, Eye, Plus, Film, Bookmark } from "lucide-react";
 import toast from "react-hot-toast";
 import RankRibbon from "./RankRibbon";
+import { useCustomListsStore } from "../stores/customLists";
+import { useWatchlistStore } from "../stores/watchlist";
 import { getMediaType, getTitle, getYear, getRating, formatMediaType, getStatusLabel, getReleaseCountdownInfo, imageUrl } from "../utils/tmdb";
 import { addToHistory, getHistory, removeFromHistory } from "../utils/history";
 import "./mediaCard.css";
@@ -17,6 +19,13 @@ export default function MediaCard({ item, mediaType, position, rankLabel, classN
     const countdownInfo = getReleaseCountdownInfo(item.release_date || item.first_air_date);
     const isUpcoming = statusLabel?.text === "Upcoming" || !!countdownInfo?.isFuture;
     const isListOpen = activeListItem?.id === item.id && getMediaType(activeListItem) === type;
+    const itemId = Number(item.id);
+    const inWatchlist = useWatchlistStore(state => state.isItemInList(itemId));
+    const inCustomList = useCustomListsStore(state =>
+        state.customLists.some(list => list.items.some(listItem => listItem.id === itemId))
+    );
+    const isSaved = inWatchlist || inCustomList;
+    const listActionLabel = isSaved ? "Manage Saved Lists" : "Add to List";
 
     const navigate = useNavigate();
     const [isWatched, setIsWatched] = useState(() => getHistory().some(h => h.id === item.id));
@@ -136,11 +145,15 @@ export default function MediaCard({ item, mediaType, position, rankLabel, classN
                     )}
                     <button
                         type="button"
-                        className="card-action-btn"
-                        title="Add to List"
+                        className={`card-action-btn${isSaved ? " is-saved" : ""}`}
+                        title={listActionLabel}
+                        aria-label={listActionLabel}
+                        aria-expanded={isListOpen}
                         onClick={(e) => { e.stopPropagation(); if(onAddToList) { const rect = e.currentTarget.getBoundingClientRect(); onAddToList({ item, rect }); } }}
                     >
-                        <Plus size={16} />
+                        {isSaved
+                            ? <Bookmark size={16} fill="currentColor" aria-hidden="true" />
+                            : <Plus size={16} aria-hidden="true" />}
                     </button>
                 </div>
                 <div className="media-card-summary">
