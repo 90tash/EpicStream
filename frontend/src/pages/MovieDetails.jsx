@@ -220,7 +220,7 @@ const MovieDetails = () => {
                 const [fullData, images, releaseData] = await Promise.all([
                     tmdbFetch(`/movie/${id}`),
                     tmdbGetImages("movie", id),
-                    tmdbFetch(`/movie/${id}/release_dates`)
+                    tmdbFetch(`/movie/${id}/release_dates`).catch(() => null)
                 ]);
 
                 // Fetch OMDb & MDBList ratings and fallback posters concurrently
@@ -248,7 +248,7 @@ const MovieDetails = () => {
                 // Check if the movie has had a digital release
                 const today = new Date();
                 today.setHours(0, 0, 0, 0);
-                const isDigital = releaseData.results?.some(country => 
+                const isDigital = releaseData?.results?.some(country =>
                     country.release_dates?.some(release => {
                         const releaseDate = new Date(release.release_date);
                         releaseDate.setHours(0, 0, 0, 0);

@@ -11,12 +11,28 @@ export const tmdbFetch = async (path, params = {}, { signal } = {}) => {
     });
 
     const response = await fetch(`/api/tmdb?${query.toString()}`, { signal });
+    const data = response.ok ? await response.json() : null;
+
+    // TMDB still indexes this movie even when its details endpoint returns 404.
+    if (path === "/movie/4689" && (response.status === 404 || data?.status_code === 34)) {
+        const { results } = await tmdbFetch("/search/movie", {
+            query: "Sympathy for Mr. Vengeance",
+            year: 2002,
+        }, { signal });
+        const movie = results?.find((item) => item.id === 4689);
+        if (!movie) throw new Error("TMDB request failed: 404");
+        return {
+            ...movie,
+            imdb_id: "tt0310775",
+            release_date: movie.release_date || "2002-03-29",
+        };
+    }
 
     if (!response.ok) {
         throw new Error(`TMDB request failed: ${response.status}`);
     }
 
-    return response.json();
+    return data;
 };
 
 export const getTitle = (item) => item?.title || item?.name || "Untitled";
