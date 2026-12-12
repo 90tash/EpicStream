@@ -1,0 +1,1 @@
+{"excludes": ["/.agents/", "/frontend/public/*.png", "/frontend/public/networks/*.png"], "gitignore": true}
