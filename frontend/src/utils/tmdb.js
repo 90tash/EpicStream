@@ -1,4 +1,8 @@
 export const IMAGE_BASE_URL = "https://image.tmdb.org/t/p";
+export const VIDGOLD_ORIGIN = "https://player.vidgold.net";
+export const VIDQUEEN_ORIGIN = "https://vidqueen.st";
+export const CINEZO_ORIGIN = "https://player.cinezo.live";
+export const VIDCINE_ORIGIN = "https://player.vidcine.net";
 
 export const imageUrl = (path, size = "w500", fallback = "/404.png") => (
     path ? `${IMAGE_BASE_URL}/${size}${path}` : fallback
@@ -213,7 +217,7 @@ export const ACTIVE_PROVIDER = "vidrift"; // Rift — embed.vidrift.in (Default)
 // export const ACTIVE_PROVIDER = "vidsrc_me"; // Option 3: VidSrc.me (Alternative API format)
 // export const ACTIVE_PROVIDER = "vidlink"; // Option 4: VidLink.pro (Default)
 
-export const getPlayerUrl = (type, id, season = 1, episode = 1, provider = ACTIVE_PROVIDER, progress = 0, nxshaSettings = {}, anilistId = null) => {
+export const getPlayerUrl = (type, id, season = 1, episode = 1, provider = ACTIVE_PROVIDER, progress = 0, nxshaSettings = {}, anilistId = null, logoUrl = "") => {
     const color = "ffffff"; // Project accent color
     const commonParams = `overlay=true&color=${color}`;
     
@@ -236,6 +240,46 @@ export const getPlayerUrl = (type, id, season = 1, episode = 1, provider = ACTIV
                 return `https://vidly.pro/tv/${id}/${season}/${episode}?${params.join("&")}`;
             }
             return `https://vidly.pro/movie/${id}?${params.join("&")}`;
+        }
+
+        case "cinezo": {
+            const params = new URLSearchParams({
+                primarycolor: color,
+                secondarycolor: "16181d",
+                iconcolor: color,
+                autoplay: "false",
+                poster: "true",
+                chromecast: "true",
+                servericon: "true",
+                setting: "true",
+                pip: "true",
+                font: "Roboto",
+                fontcolor: color,
+                fontsize: "20",
+                opacity: "0.5",
+            });
+            if (logoUrl) params.set("logourl", logoUrl);
+
+            const path = type === "movie"
+                ? `/embed/movie/${id}`
+                : `/embed/tv/${id}/${season}/${episode}`;
+            return `${CINEZO_ORIGIN}${path}?${params}`;
+        }
+
+        case "vidcine": {
+            const params = new URLSearchParams({
+                color,
+                autoplay: "true",
+                muted: "true",
+            });
+            if (Number.isFinite(progress) && progress > 0) {
+                params.set("t", String(Math.round(progress)));
+            }
+
+            const path = type === "movie"
+                ? `/embed/movie/${id}`
+                : `/embed/tv/${id}/${season}/${episode}`;
+            return `${VIDCINE_ORIGIN}${path}?${params}`;
         }
 
         case "zen": {
@@ -285,6 +329,41 @@ export const getPlayerUrl = (type, id, season = 1, episode = 1, provider = ACTIV
                 return `https://embed.vidrift.in/embed/movie/${id}${query}`;
             }
             return `https://embed.vidrift.in/embed/tv/${id}/${season}/${episode}${query}`;
+        }
+
+        case "vidqueen": {
+            const params = new URLSearchParams({
+                primarycolor: color,
+                secondarycolor: "16181d",
+                iconcolor: color,
+                autoplay: "true",
+                q: "2160",
+            });
+            if (logoUrl) params.set("logourl", logoUrl);
+
+            const path = type === "movie"
+                ? `/embed/movie/${id}`
+                : `/embed/tv/${id}/${season}/${episode}`;
+            return `${VIDQUEEN_ORIGIN}${path}?${params}`;
+        }
+
+        case "vidgold": {
+            const params = new URLSearchParams({
+                primarycolor: color,
+                secondarycolor: "16181d",
+                iconcolor: color,
+                icon: "outline",
+                opacity: "0.45",
+                autoplay: "true",
+                chromecast: "true",
+                pip: "true",
+            });
+            if (logoUrl) params.set("logourl", logoUrl);
+
+            const path = type === "movie"
+                ? `/embed/movie/${id}`
+                : `/embed/tv/${id}/${season}/${episode}`;
+            return `${VIDGOLD_ORIGIN}${path}?${params}`;
         }
 
         case "cinemaos":

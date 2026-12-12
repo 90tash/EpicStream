@@ -6,9 +6,35 @@ import { loadEnv } from 'vite'
 import { handleTmdbRequest } from './api/tmdbProxy.js'
 import { handleOmdbRequest } from './api/omdbProxy.js'
 import { handleMdbListRequest } from './api/mdblistProxy.js'
+import { WATCH_PROVIDERS } from './src/utils/watchProviders.js'
 import dns from 'node:dns'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 
 dns.setDefaultResultOrder('ipv4first')
+
+const syncEmbedServerDocs = () => {
+  const path = new URL('./EMBED_SERVERS.md', import.meta.url);
+  const rows = WATCH_PROVIDERS.map(({ id, name, rec, ads }, index) => {
+    const label = name.replaceAll('|', '\\|');
+    return `| ${index + 1} | ${label} | \`${id}\` | ${rec ? '✓' : ''} | ${ads ? '✓' : ''} |`;
+  });
+  const markdown = [
+    '# EpicStream embed servers',
+    '',
+    'The Watch page lists these servers in dropdown order.',
+    '',
+    'Edit [the server list](src/utils/watchProviders.js) to add, remove, or reorder entries. Vite regenerates this file during development and on build.',
+    '',
+    '| # | Server | Provider ID | Star badge | Ads badge |',
+    '| ---: | --- | --- | :---: | :---: |',
+    ...rows,
+    '',
+  ].join('\n');
+
+  if (!existsSync(path) || readFileSync(path, 'utf8').replaceAll('\r\n', '\n') !== markdown) {
+    writeFileSync(path, markdown);
+  }
+};
 
 const tmdbDevMiddleware = (apiKey) => ({
   name: 'tmdb-dev-middleware',
@@ -148,6 +174,7 @@ const mdblistDevMiddleware = (apiKey) => ({
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
+  syncEmbedServerDocs();
 
   return {
     plugins: [

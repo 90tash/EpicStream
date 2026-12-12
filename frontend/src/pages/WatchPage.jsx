@@ -9,11 +9,21 @@ import {
     imageUrl,
     tmdbFetch,
     tmdbGetSeason,
+    VIDGOLD_ORIGIN,
+    VIDQUEEN_ORIGIN,
+    CINEZO_ORIGIN,
+    VIDCINE_ORIGIN,
 } from "../utils/tmdb";
 import { addToHistory, updateHistoryProgress, getHistory, getWatchedEpisodes } from "../utils/history";
+import { WATCH_PROVIDERS } from "../utils/watchProviders";
 import CardCue from "../components/CardCue";
 // import { isAnime, fetchAnilistAnimeList, findBestAnilistMatch } from "../utils/anilist";
 import "./watchPage.css";
+
+const RESUMABLE_PLAYER_ORIGINS = new Map([
+    ["vidgold", VIDGOLD_ORIGIN],
+    ["vidqueen", VIDQUEEN_ORIGIN],
+]);
 
 const getPositiveInt = (value, fallback) => {
     const parsed = Number.parseInt(value, 10);
@@ -63,7 +73,7 @@ const getProviderLabel = (provider) => {
         peachify: "Peach(HD/Multi)",
         vidfast: "Ghost(Fast/HD)",
     };
-    return labels[provider] || provider;
+    return WATCH_PROVIDERS.find(({ id }) => id === provider)?.name ?? labels[provider] ?? provider;
 };
 
 const AdsIcon = () => (
@@ -72,31 +82,6 @@ const AdsIcon = () => (
         <path fillRule="evenodd" clipRule="evenodd" d="M12 2L1 21h22L12 2zm-1 7h2v5h-2V9zm2 8h-2v-2h2v2z" />
     </svg>
 );
-
-const WATCH_PROVIDERS = [
-    { id: "vidrift", name: "Rift(Best-Server)", rec: true },
-    { id: "zxc", name: "Titan(Fast/HD)", rec: true },
-    { id: "vidly", name: "Vidly(Fast/Multi)", rec: true },
-    // { id: "chillflix", name: "Chill(Best - Server)", rec: true },
-    { id: "vidlove", name: "Atlas(HD-Server)", rec: true },
-    { id: "atlantic", name: "Aqua(Fast-Server)", rec: true },
-    { id: "vidy", name: "Nova(Fast/HD)", rec: true },
-    { id: "bingr", name: "Bingr(Hot/Best)", rec: true },
-    { id: "vidstuck", name: "Star(Multi/Best)", rec: true },
-    { id: "modiplay", name: "Ashoka(Indian-Server)", rec: true },
-    { id: "cinemaos", name: "Ninja(Fast/HD)", rec: true },
-    { id: "vidbolt", name: "Eclipse(Multi-Server)" },
-    { id: "peachify", name: "Peach(HD/Multi)" },
-    { id: "vidnest", name: "Optimus(Multi-Server)", rec: true },
-    { id: "zen", name: "Zen(Fast-Server)", rec: true },
-    { id: "viduki_multi", name: "Goku(Multi-Server)", rec: true },
-    { id: "vidfast", name: "Ghost(Fast/HD)", rec: true },
-    { id: "nxsha", name: "Vayu(Best-Server)", rec: true, ads: true },
-    { id: "vidlink", name: "Vortex(Single-Server)" },
-    { id: "vsembed", name: "Rocky(Fast-Server)" },
-    { id: "mapple", name: "Rogue(4k)" },
-    { id: "vidzee", name: "Neo(Multi/HD)" }
-];
 
 const WatchPage = () => {
     const { type, id } = useParams();
@@ -317,8 +302,12 @@ const WatchPage = () => {
         return WATCH_PROVIDERS;
     }, []);
     
-    const playerUrl = useMemo(() => {
-        const historyItem = getHistory().find(h => h.id === Number(id));
+    const resumePlayerOrigin = RESUMABLE_PLAYER_ORIGINS.get(selectedProvider);
+    const progressPlayerOrigin = selectedProvider === "vidcine" ? VIDCINE_ORIGIN : resumePlayerOrigin;
+    const { playerUrl, startTime } = useMemo(() => {
+        const historyItem = getHistory().find(h =>
+            h.id === Number(id) && (selectedProvider !== "vidcine" || h.type === mediaType)
+        );
         let progress = 0;
         if (mediaType === "tv") {
             if (historyItem && historyItem.season === season && historyItem.episode === episode) {
@@ -329,8 +318,14 @@ const WatchPage = () => {
                 progress = historyItem.currentTime || 0;
             }
         }
-        return getPlayerUrl(mediaType, id, season, episode, selectedProvider, progress, {}, anilistId);
-    }, [episode, id, mediaType, season, selectedProvider, anilistId]);
+        const logoUrl = resumePlayerOrigin || selectedProvider === "cinezo"
+            ? new URL("/epicstream-logo.png", window.location.origin).href
+            : "";
+        return {
+            playerUrl: getPlayerUrl(mediaType, id, season, episode, selectedProvider, progress, {}, anilistId, logoUrl),
+            startTime: progress,
+        };
+    }, [episode, id, mediaType, season, selectedProvider, anilistId, resumePlayerOrigin]);
 
     const seasonsList = useMemo(
         () => details?.seasons?.filter((item) => item.season_number > 0) || [],
@@ -487,6 +482,7 @@ const WatchPage = () => {
             const trustedOrigins = [
                 "https://atlantic.st",
                 "https://vidly.pro",
+                CINEZO_ORIGIN,
                 "https://vidy.st",
                 "https://vidlink.pro",
                 "https://vidfast.pro",
@@ -524,12 +520,57 @@ const WatchPage = () => {
                 "https://bingr.one",
             ];
 
-            if (!trustedOrigins.includes(event.origin)) return;
+            if (event.origin !== progressPlayerOrigin && !trustedOrigins.includes(event.origin)) return;
 
             try {
                 let data = event.data;
                 if (typeof data === "string") data = JSON.parse(data);
                 let playerState = data?.type === "PLAYER_EVENT" ? data.data : null;
+
+                if (event.origin === CINEZO_ORIGIN) {
+                    if (selectedProvider !== "cinezo" || event.source !== iframeRef.current?.contentWindow) return;
+                    if (data?.type !== "WATCH_PROGRESS" || !data.data) return;
+
+                    const { mediaId, mediaType: reportedType, season: reportedSeason, episode: reportedEpisode, eventType, currentTime, duration } = data.data;
+                    const expectedId = mediaType === "tv" ? `show_${id}` : `movie_${id}`;
+                    if (String(mediaId) !== expectedId && String(mediaId) !== id) return;
+                    if (reportedType != null && reportedType !== mediaType) return;
+                    if (mediaType === "tv" && (
+                        (reportedSeason != null && Number(reportedSeason) !== season) ||
+                        (reportedEpisode != null && Number(reportedEpisode) !== episode)
+                    )) return;
+                    if (!Number.isFinite(currentTime) || currentTime < 0 || !Number.isFinite(duration) || duration <= 0) return;
+
+                    playerState = {
+                        currentTime,
+                        duration,
+                        percentage: eventType === "ended"
+                            ? 100
+                            : Math.min(100, Math.round((currentTime / duration) * 100)),
+                    };
+                }
+
+                if (event.origin === progressPlayerOrigin) {
+                    if (event.source !== iframeRef.current?.contentWindow) return;
+                    if (!playerState) return;
+                    if (event.origin === VIDCINE_ORIGIN) {
+                        if (Number(playerState.film) !== Number(id)) return;
+                        if (mediaType === "movie" && (playerState.season != null || playerState.episode != null)) return;
+                    } else if (Number(playerState.tmdbId) !== Number(id) || playerState.mediaType !== mediaType) {
+                        return;
+                    }
+                    if (mediaType === "tv" && (Number(playerState.season) !== season || Number(playerState.episode) !== episode)) return;
+
+                    const { event: playbackEvent, currentTime, duration } = playerState;
+                    if (!Number.isFinite(currentTime) || currentTime < 0 || !Number.isFinite(duration) || duration <= 0) return;
+                    playerState = {
+                        currentTime,
+                        duration,
+                        percentage: playbackEvent === "ended"
+                            ? 100
+                            : Math.min(100, Math.round((currentTime / duration) * 100)),
+                    };
+                }
 
                 if (event.origin === "https://embed.vidrift.in") {
                     if (data?.type === "vidrift:nextup-play") {
@@ -868,7 +909,7 @@ const WatchPage = () => {
 
         window.addEventListener("message", handleMessage);
         return () => window.removeEventListener("message", handleMessage);
-    }, [id, selectedProvider, mediaType, season, episode]);
+    }, [id, selectedProvider, mediaType, season, episode, progressPlayerOrigin]);
 
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -1250,8 +1291,14 @@ const WatchPage = () => {
                             allowFullScreen
                             allow="autoplay; encrypted-media; picture-in-picture; web-share; fullscreen *; accelerometer; gyroscope; clipboard-write; screen-wake-lock"
                             title="EpicStream Video Player"
-                            onLoad={() => {
+                            onLoad={(event) => {
                                 setIsFrameLoading(false);
+                                if (resumePlayerOrigin && startTime > 0) {
+                                    event.currentTarget.contentWindow?.postMessage(
+                                        { type: "SET_TIME", time: startTime },
+                                        resumePlayerOrigin
+                                    );
+                                }
                                 if (selectedProvider === "vidrift" || selectedProvider === "rift") {
                                     try {
                                         const historyItem = getHistory().find(h => h.id === Number(id));
