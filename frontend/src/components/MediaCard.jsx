@@ -7,7 +7,7 @@ import RankRibbon from "./RankRibbon";
 import { useCustomListsStore } from "../stores/customLists";
 import { useWatchlistStore } from "../stores/watchlist";
 import { getMediaType, getTitle, getYear, getRating, formatMediaType, getStatusLabel, getReleaseCountdownInfo, imageUrl } from "../utils/tmdb";
-import { addToHistory, getHistory, removeFromHistory } from "../utils/history";
+import { addToHistory, hasWatchedTitle, removeFromHistory } from "../utils/history";
 import "./mediaCard.css";
 
 export default function MediaCard({ item, mediaType, position, rankLabel, className = "", openDetails, openWatch, onAddToList, onWatchTrailer, activeListItem }) {
@@ -28,7 +28,7 @@ export default function MediaCard({ item, mediaType, position, rankLabel, classN
     const listActionLabel = isSaved ? "Manage Saved Lists" : "Add to List";
 
     const navigate = useNavigate();
-    const [isWatched, setIsWatched] = useState(() => getHistory().some(h => h.id === item.id));
+    const [isWatched, setIsWatched] = useState(() => hasWatchedTitle(item.id));
     const [isMobileActive, setIsMobileActive] = useState(false);
     const cardRef = useRef(null);
 

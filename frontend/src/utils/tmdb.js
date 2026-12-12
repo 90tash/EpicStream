@@ -110,6 +110,8 @@ export const getStatusLabel = (item) => {
     return null;
 };
 
+let releaseDateFormatter;
+
 export const getReleaseCountdownInfo = (releaseDateStr) => {
     if (!releaseDateStr) return null;
 
@@ -140,11 +142,12 @@ export const getReleaseCountdownInfo = (releaseDateStr) => {
         return { isFuture: false, text: null };
     }
 
-    const formattedDate = releaseDate.toLocaleDateString("en-US", {
+    releaseDateFormatter ??= new Intl.DateTimeFormat("en-US", {
         month: "long",
         day: "numeric",
         year: "numeric"
     });
+    const formattedDate = Number.isNaN(diffDays) ? releaseDate.toString() : releaseDateFormatter.format(releaseDate);
 
     let countdownPrefix = "";
     if (diffDays === 0) {

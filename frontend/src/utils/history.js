@@ -1,6 +1,8 @@
 const HISTORY_KEY = "epicstream_watch_history";
 const WATCHED_EPISODES_KEY = "epicstream_watched_episodes";
 const MAX_HISTORY = 20;
+let watchedIdsSnapshot = null;
+let watchedIds = new Set();
 
 export const markEpisodeWatched = (showId, season, episode) => {
     try {
@@ -123,6 +125,21 @@ export const getHistory = () => {
     } catch (e) {
         console.error("Error reading watch history:", e);
         return [];
+    }
+};
+
+export const hasWatchedTitle = (id) => {
+    try {
+        const snapshot = localStorage.getItem(HISTORY_KEY) || "[]";
+        if (snapshot !== watchedIdsSnapshot) {
+            const history = JSON.parse(snapshot);
+            watchedIds = new Set(history.map(item => item.id));
+            watchedIdsSnapshot = snapshot;
+        }
+        return watchedIds.has(id);
+    } catch (e) {
+        console.error("Error reading watch history:", e);
+        return false;
     }
 };
 
