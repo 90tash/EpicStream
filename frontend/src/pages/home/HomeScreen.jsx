@@ -114,7 +114,12 @@ const getRelativeTime = (timestamp) => {
 
 const HistoryCard = ({ item, openWatch, openDetails, onRemove, isEditing }) => {
     const type = item.type || getMediaType(item);
-    const progress = Number(item.percentage) || 0;
+    const currentTime = Number(item.currentTime);
+    const duration = Number(item.duration);
+    const savedProgress = Number(item.percentage);
+    const calculatedProgress = currentTime > 0 && duration > 0 ? Math.round(currentTime / duration * 100) : 0;
+    const progress = Math.min(100, savedProgress > 0 ? savedProgress : calculatedProgress);
+    const progressLabel = currentTime > 0 ? "In Progress" : "Just Started";
     const timeAgo = getRelativeTime(item.timestamp);
     const bottomInfo = type === "tv" ? `S${item.season}:E${item.episode}` : (item.timeStr || "");
 
@@ -202,7 +207,7 @@ const HistoryCard = ({ item, openWatch, openDetails, onRemove, isEditing }) => {
             <div className="history-card-info" onClick={() => openWatch(item)}>
                 <div className="history-info-top">
                     <span className="history-title">{item.title}</span>
-                    <span className="history-percentage">{progress > 0 ? `${progress}%` : "Just Started"}</span>
+                    <span className="history-percentage">{progress > 0 ? `${progress}%` : progressLabel}</span>
                 </div>
                 <div className="history-info-bottom">
                     <span className="history-time-ago">{timeAgo}</span>

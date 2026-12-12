@@ -529,6 +529,7 @@ const WatchPage = () => {
             try {
                 let data = event.data;
                 if (typeof data === "string") data = JSON.parse(data);
+                let playerState = data?.type === "PLAYER_EVENT" ? data.data : null;
 
                 if (event.origin === "https://embed.vidrift.in") {
                     if (data?.type === "vidrift:nextup-play") {
@@ -563,8 +564,6 @@ const WatchPage = () => {
                         return;
                     }
                 }
-
-                let playerState = data?.type === "PLAYER_EVENT" ? data.data : null;
 
                 if (!playerState && (event.origin === "https://vidly.pro" || data?.type === "VIDLY_PLAYER_EVENT" || data?.type === "SYNC_HISTORY")) {
                     const vidlyData = data?.data || {};
