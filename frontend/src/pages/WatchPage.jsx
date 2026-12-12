@@ -318,14 +318,14 @@ const WatchPage = () => {
                 progress = historyItem.currentTime || 0;
             }
         }
-        const logoUrl = resumePlayerOrigin || selectedProvider === "cinezo"
+        const logoUrl = selectedProvider === "cinezo"
             ? new URL("/epicstream-logo.png", window.location.origin).href
             : "";
         return {
             playerUrl: getPlayerUrl(mediaType, id, season, episode, selectedProvider, progress, {}, anilistId, logoUrl),
             startTime: progress,
         };
-    }, [episode, id, mediaType, season, selectedProvider, anilistId, resumePlayerOrigin]);
+    }, [episode, id, mediaType, season, selectedProvider, anilistId]);
 
     const seasonsList = useMemo(
         () => details?.seasons?.filter((item) => item.season_number > 0) || [],
