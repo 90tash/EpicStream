@@ -333,8 +333,6 @@ export const getPlayerUrl = (type, id, season = 1, episode = 1, provider = ACTIV
 
         case "vidqueen": {
             const params = new URLSearchParams({
-                // Queen's default skin forces red when the requested accent is white.
-                player: "artplayer",
                 primarycolor: color,
                 secondarycolor: "16181d",
                 iconcolor: color,
@@ -350,7 +348,6 @@ export const getPlayerUrl = (type, id, season = 1, episode = 1, provider = ACTIV
 
         case "vidgold": {
             const params = new URLSearchParams({
-                player: "artplayer",
                 primarycolor: color,
                 secondarycolor: "16181d",
                 iconcolor: color,
