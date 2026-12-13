@@ -4,6 +4,9 @@ export const VIDQUEEN_ORIGIN = "https://vidqueen.st";
 export const CINEZO_ORIGIN = "https://player.cinezo.live";
 export const VIDCINE_ORIGIN = "https://player.vidcine.net";
 
+// Both default skins accept progress colors with a luminance of 0.30 or less.
+const VIDQUEEN_AND_VIDGOLD_ACCENT = "949494";
+
 export const imageUrl = (path, size = "w500", fallback = "/404.png") => (
     path ? `${IMAGE_BASE_URL}/${size}${path}` : fallback
 );
@@ -333,7 +336,7 @@ export const getPlayerUrl = (type, id, season = 1, episode = 1, provider = ACTIV
 
         case "vidqueen": {
             const params = new URLSearchParams({
-                primarycolor: color,
+                primarycolor: VIDQUEEN_AND_VIDGOLD_ACCENT,
                 secondarycolor: "16181d",
                 iconcolor: color,
                 autoplay: "true",
@@ -348,7 +351,7 @@ export const getPlayerUrl = (type, id, season = 1, episode = 1, provider = ACTIV
 
         case "vidgold": {
             const params = new URLSearchParams({
-                primarycolor: color,
+                primarycolor: VIDQUEEN_AND_VIDGOLD_ACCENT,
                 secondarycolor: "16181d",
                 iconcolor: color,
                 icon: "outline",
