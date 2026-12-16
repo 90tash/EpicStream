@@ -13,6 +13,7 @@ import {
     VIDQUEEN_ORIGIN,
     CINEZO_ORIGIN,
     VIDCINE_ORIGIN,
+    VIDORA_ORIGIN,
 } from "../utils/tmdb";
 import { addToHistory, updateHistoryProgress, getHistory, getWatchedEpisodes } from "../utils/history";
 import { WATCH_PROVIDERS } from "../utils/watchProviders";
@@ -23,6 +24,11 @@ import "./watchPage.css";
 const RESUMABLE_PLAYER_ORIGINS = new Map([
     ["vidgold", VIDGOLD_ORIGIN],
     ["vidqueen", VIDQUEEN_ORIGIN],
+]);
+
+const URL_RESUME_PLAYER_ORIGINS = new Map([
+    ["vidcine", VIDCINE_ORIGIN],
+    ["vidora", VIDORA_ORIGIN],
 ]);
 
 const getPositiveInt = (value, fallback) => {
@@ -301,12 +307,17 @@ const WatchPage = () => {
     const providersList = useMemo(() => {
         return WATCH_PROVIDERS;
     }, []);
+    const providerConfig = providersList.find(({ id }) => id === selectedProvider);
+    const playerSandbox = providerConfig?.sandbox === false
+        ? undefined
+        : "allow-scripts allow-same-origin allow-presentation allow-orientation-lock";
     
     const resumePlayerOrigin = RESUMABLE_PLAYER_ORIGINS.get(selectedProvider);
-    const progressPlayerOrigin = selectedProvider === "vidcine" ? VIDCINE_ORIGIN : resumePlayerOrigin;
+    const urlResumeOrigin = URL_RESUME_PLAYER_ORIGINS.get(selectedProvider);
+    const progressPlayerOrigin = urlResumeOrigin ?? resumePlayerOrigin;
     const { playerUrl, startTime } = useMemo(() => {
         const historyItem = getHistory().find(h =>
-            h.id === Number(id) && (selectedProvider !== "vidcine" || h.type === mediaType)
+            h.id === Number(id) && (!urlResumeOrigin || h.type === mediaType)
         );
         let progress = 0;
         if (mediaType === "tv") {
@@ -325,7 +336,7 @@ const WatchPage = () => {
             playerUrl: getPlayerUrl(mediaType, id, season, episode, selectedProvider, progress, {}, anilistId, logoUrl),
             startTime: progress,
         };
-    }, [episode, id, mediaType, season, selectedProvider, anilistId]);
+    }, [episode, id, mediaType, season, selectedProvider, anilistId, urlResumeOrigin]);
 
     const seasonsList = useMemo(
         () => details?.seasons?.filter((item) => item.season_number > 0) || [],
@@ -1288,7 +1299,7 @@ const WatchPage = () => {
                             className="watch-player-iframe"
                             scrolling="no"
                             frameBorder="0"
-                            sandbox="allow-scripts allow-same-origin allow-presentation allow-orientation-lock"
+                            sandbox={playerSandbox}
                             allowFullScreen
                             allow="autoplay; encrypted-media; picture-in-picture; web-share; fullscreen *; accelerometer; gyroscope; clipboard-write; screen-wake-lock"
                             title="EpicStream Video Player"

@@ -3,6 +3,7 @@ export const VIDGOLD_ORIGIN = "https://player.vidgold.net";
 export const VIDQUEEN_ORIGIN = "https://vidqueen.st";
 export const CINEZO_ORIGIN = "https://player.cinezo.live";
 export const VIDCINE_ORIGIN = "https://player.vidcine.net";
+export const VIDORA_ORIGIN = "https://vidora.ac";
 
 // Both default skins accept progress colors with a luminance of 0.30 or less.
 const VIDQUEEN_AND_VIDGOLD_ACCENT = "949494";
@@ -231,6 +232,21 @@ export const getPlayerUrl = (type, id, season = 1, episode = 1, provider = ACTIV
                 return `https://atlantic.st/embed/movie/${id}`;
             }
             return `https://atlantic.st/embed/tv/${id}/${season}/${episode}`;
+        }
+
+        case "vidora": {
+            const params = new URLSearchParams({
+                primaryColor: color,
+                secondaryColor: "16181d",
+                iconColor: color,
+                autoplay: "false",
+            });
+            if (Number.isFinite(progress) && progress > 0) {
+                params.set("startAt", String(Math.floor(progress)));
+            }
+
+            const path = type === "movie" ? `/movie/${id}` : `/tv/${id}/${season}/${episode}`;
+            return `${VIDORA_ORIGIN}${path}?${params}`;
         }
 
         case "vidly": {
