@@ -1288,6 +1288,7 @@ const WatchPage = () => {
                             className="watch-player-iframe"
                             scrolling="no"
                             frameBorder="0"
+                            sandbox="allow-scripts allow-same-origin allow-presentation allow-orientation-lock"
                             allowFullScreen
                             allow="autoplay; encrypted-media; picture-in-picture; web-share; fullscreen *; accelerometer; gyroscope; clipboard-write; screen-wake-lock"
                             title="EpicStream Video Player"
