@@ -12,7 +12,7 @@
     padding: 40px var(--people-gutter);
     display: flex;
     flex-direction: column;
-    gap: 48px;
+    gap: 32px;
 }
 
 /* ==========================================================================
@@ -159,6 +159,12 @@
     width: 100%;
 }
 
+@media (width > 640px) {
+    .known-for .media-card-grid {
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    }
+}
+
 .known-for h2 {
     font-size: 24px;
     font-weight: 750;
@@ -172,7 +178,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 24px;
+    margin-bottom: 16px;
     flex-wrap: wrap;
     gap: 16px;
 }
@@ -260,7 +266,7 @@
 @media (max-width: 900px) {
     .people-container {
         padding: 20px 16px 40px;
-        gap: 32px;
+        gap: 24px;
     }
 
     .people-profile-section {
@@ -356,7 +362,6 @@
     .filmography-header {
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 16px;
         gap: 12px;
     }
 
