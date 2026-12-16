@@ -14,6 +14,8 @@ import {
     CINEZO_ORIGIN,
     VIDCINE_ORIGIN,
     VIDORA_ORIGIN,
+    VIDSTUCK_ORIGIN,
+    BINGR_ORIGIN,
 } from "../utils/tmdb";
 import { addToHistory, updateHistoryProgress, getHistory, getWatchedEpisodes } from "../utils/history";
 import { WATCH_PROVIDERS } from "../utils/watchProviders";
@@ -30,6 +32,8 @@ const URL_RESUME_PLAYER_ORIGINS = new Map([
     ["vidcine", VIDCINE_ORIGIN],
     ["vidora", VIDORA_ORIGIN],
 ]);
+
+const VIDSTUCK_ORIGINS = [VIDSTUCK_ORIGIN, "https://www.vidstuck.cc"];
 
 const getPositiveInt = (value, fallback) => {
     const parsed = Number.parseInt(value, 10);
@@ -524,11 +528,10 @@ const WatchPage = () => {
                 "https://playapi.co",
                 "https://www.chillflix.lol",
                 "https://chillflix.lol",
-                "https://vidstuck.xyz",
-                "https://www.vidstuck.xyz",
+                ...VIDSTUCK_ORIGINS,
                 "https://embed.vidrift.in",
                 "https://cinemaos.tech",
-                "https://bingr.one",
+                BINGR_ORIGIN,
             ];
 
             if (event.origin !== progressPlayerOrigin && !trustedOrigins.includes(event.origin)) return;
@@ -634,7 +637,7 @@ const WatchPage = () => {
                     };
                 }
 
-                if (!playerState && (event.origin === "https://vidstuck.xyz" || event.origin === "https://www.vidstuck.xyz")) {
+                if (!playerState && VIDSTUCK_ORIGINS.includes(event.origin)) {
                     const time = data?.timestamp !== undefined ? data.timestamp : (data?.currentTime !== undefined ? data.currentTime : 0);
                     const duration = data?.duration || 0;
                     const percentage = data?.progress !== undefined ? data.progress : (duration > 0 ? Math.round((time / duration) * 100) : 0);
@@ -649,7 +652,7 @@ const WatchPage = () => {
                     };
                 }
 
-                if (playerState && (event.origin === "https://vidcore.net" || event.origin === "https://vidup.to" || event.origin === "https://bingr.one")) {
+                if (playerState && (event.origin === "https://vidcore.net" || event.origin === "https://vidup.to" || event.origin === BINGR_ORIGIN)) {
                     if (mediaType === "tv") {
                         if (playerState.season === undefined) playerState.season = season;
                         if (playerState.episode === undefined) playerState.episode = episode;

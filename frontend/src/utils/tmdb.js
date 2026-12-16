@@ -4,6 +4,8 @@ export const VIDQUEEN_ORIGIN = "https://vidqueen.st";
 export const CINEZO_ORIGIN = "https://player.cinezo.live";
 export const VIDCINE_ORIGIN = "https://player.vidcine.net";
 export const VIDORA_ORIGIN = "https://vidora.ac";
+export const VIDSTUCK_ORIGIN = "https://vidstuck.cc";
+export const BINGR_ORIGIN = "https://bingr.st";
 
 // Both default skins accept progress colors with a luminance of 0.30 or less.
 const VIDQUEEN_AND_VIDGOLD_ACCENT = "949494";
@@ -334,9 +336,9 @@ export const getPlayerUrl = (type, id, season = 1, episode = 1, provider = ACTIV
             }
             if (type === "tv") {
                 params.push("nextEpisode=true", "autoplayNextEpisode=true");
-                return `https://vidstuck.xyz/embed/tv/${id}/${season}/${episode}?${params.join("&")}`;
+                return `${VIDSTUCK_ORIGIN}/embed/tv/${id}/${season}/${episode}?${params.join("&")}`;
             }
-            return `https://vidstuck.xyz/embed/movie/${id}?${params.join("&")}`;
+            return `${VIDSTUCK_ORIGIN}/embed/movie/${id}?${params.join("&")}`;
         }
 
 
@@ -398,9 +400,9 @@ export const getPlayerUrl = (type, id, season = 1, episode = 1, provider = ACTIV
 
         case "bingr": {
             if (type === "movie") {
-                return `https://bingr.one/watch/movie/${id}`;
+                return `${BINGR_ORIGIN}/watch/movie/${id}`;
             }
-            return `https://bingr.one/watch/tv/${id}/${season}/${episode}`;
+            return `${BINGR_ORIGIN}/watch/tv/${id}/${season}/${episode}`;
         }
 
         case "peachify": {
