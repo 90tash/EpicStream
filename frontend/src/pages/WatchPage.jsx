@@ -34,6 +34,7 @@ const URL_RESUME_PLAYER_ORIGINS = new Map([
 ]);
 
 const VIDSTUCK_ORIGINS = [VIDSTUCK_ORIGIN, "https://www.vidstuck.cc"];
+const RETIRED_WATCH_PROVIDERS = new Set(["cinemaos", "ninja", "peachify", "zen"]);
 
 const getPositiveInt = (value, fallback) => {
     const parsed = Number.parseInt(value, 10);
@@ -370,11 +371,8 @@ const WatchPage = () => {
         // Set provider from history or default to vidrift immediately when id changes
         setAnilistId(null);
         const historyItem = getHistory().find(h => h.id === Number(id));
-        if (historyItem?.provider) {
-            setSelectedProvider(historyItem.provider);
-        } else {
-            setSelectedProvider("vidrift");
-        }
+        const savedProvider = historyItem?.provider === "star" ? "vidstuck" : historyItem?.provider;
+        setSelectedProvider(savedProvider && !RETIRED_WATCH_PROVIDERS.has(savedProvider) ? savedProvider : "vidrift");
 
         // Reset initial season and episode refs for the new title
         initialSeasonRef.current = getPositiveInt(searchParams.get("season"), 1);
