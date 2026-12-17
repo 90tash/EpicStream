@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types */
 import { useState, useEffect, useId, useMemo, useRef } from "react";
 import { useParams, useSearchParams, useNavigate, useLocation } from "react-router-dom";
-import { AppWindow, ChevronLeft, ChevronDown, ChevronUp, Search, LayoutGrid, List, X, Star } from "lucide-react";
+import { ChevronLeft, ChevronDown, ChevronUp, Search, LayoutGrid, List, X, Star } from "lucide-react";
 import toast from "react-hot-toast";
 import {
     getPlayerUrl,
@@ -1050,10 +1050,7 @@ const WatchPage = () => {
                                         <div className="watch-provider-name-wrapper">
                                             <span>{provider.name}</span>
                                             {provider.ads && (
-                                                <span className="server-ads-badge" aria-hidden="true">
-                                                    <AppWindow size={12} />
-                                                    Ads
-                                                </span>
+                                                <span className="server-ads-icon" aria-hidden="true" />
                                             )}
                                         </div>
                                         {provider.rec && <Star size={13} fill="var(--accent)" color="var(--accent)" className="server-rec-star" />}

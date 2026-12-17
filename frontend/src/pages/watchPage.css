@@ -2789,17 +2789,12 @@
     gap: 8px;
 }
 
-.server-ads-badge {
+.server-ads-icon {
     flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 2px 5px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 4px;
-    color: rgba(255, 255, 255, 0.78);
-    font-size: 11px;
-    line-height: 1;
+    width: 16px;
+    height: 16px;
+    background-color: rgba(255, 255, 255, 0.72);
+    mask: url("../assets/wonder-warning-filled.svg") center / contain no-repeat;
 }
 
 .server-ads-tip {
@@ -2816,7 +2811,7 @@
     visibility: hidden;
 }
 
-.watch-provider-dropdown:has(.server-ads-badge:hover, .watch-provider-option[aria-describedby]:focus-visible) .server-ads-tip {
+.watch-provider-dropdown:has(.server-ads-icon:hover, .watch-provider-option[aria-describedby]:focus-visible) .server-ads-tip {
     visibility: visible;
 }
 
