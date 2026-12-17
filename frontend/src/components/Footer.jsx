@@ -1,5 +1,6 @@
 import "./footer.css";
 import { Compass } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const Footer = () => {
     return (
@@ -12,6 +13,7 @@ const Footer = () => {
                 <div className="footer-disclaimer">
                     This site does not store any files on our server, we only linked to the media which is hosted on 3rd party services.
                 </div>
+                <Link className="footer-orbit" to="/servers">Embed Servers</Link>
             </div>
         </footer>
     );

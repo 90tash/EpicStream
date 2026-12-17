@@ -9,6 +9,7 @@ import PeopleDetails from './pages/PeopleDetails';
 import MyListPage from './pages/MyListPage';
 import FranchisePage from './pages/FranchisePage';
 import NetworksPage from './pages/NetworksPage';
+import ServerCatalogPage from './pages/ServerCatalogPage';
 import SearchPage from './pages/home/discover/search';
 
 import { Toaster } from 'react-hot-toast';
@@ -28,6 +29,7 @@ function App() {
         <Route path="/franchises" element={<FranchisePage />} />
         <Route path="/franchises/:slug" element={<FranchisePage />} />
         <Route path="/networks" element={<NetworksPage />} />
+        <Route path="/servers" element={<ServerCatalogPage />} />
       </Routes>
       <SearchPage />
       <Toaster 

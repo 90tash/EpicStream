@@ -1,4 +1,7 @@
-import { ChevronDown, Search, Star, X, Mic } from "lucide-react";
+import { ChevronDown, Star, Mic } from "lucide-react";
+import Close from "@wonder-design/icons-react/icons/close";
+import FilterChevron from "@wonder-design/icons-react/icons/chevron-down";
+import Search from "@wonder-design/icons-react/icons/search";
 import { useEffect, useState, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -272,7 +275,7 @@ const SearchPage = () => {
                         <div className="search-category" ref={categoryRef}>
                             <button type="button" onClick={() => setCategoryOpen((value) => !value)}>
                                 {category.label}
-                                <ChevronDown size={18} className={categoryOpen ? "open" : ""} />
+                                <FilterChevron size={16} className={categoryOpen ? "open" : ""} />
                             </button>
                             {categoryOpen && (
                                 <div className="search-category-menu">
@@ -293,7 +296,7 @@ const SearchPage = () => {
                             )}
                         </div>
                         <button type="button" className="search-close" onClick={handleClose} aria-label="Close search">
-                            <X size={22} />
+                            <Close size={22} />
                         </button>
                     </div>
                 </div>

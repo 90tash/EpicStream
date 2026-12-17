@@ -2,12 +2,14 @@
 
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 import { loadEnv } from 'vite'
 import { handleTmdbRequest } from './api/tmdbProxy.js'
 import { handleOmdbRequest } from './api/omdbProxy.js'
 import { handleMdbListRequest } from './api/mdblistProxy.js'
 import { WATCH_PROVIDERS } from './src/utils/watchProviders.js'
 import dns from 'node:dns'
+import { fileURLToPath } from 'node:url'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 
 dns.setDefaultResultOrder('ipv4first')
@@ -177,8 +179,14 @@ export default defineConfig(({ mode }) => {
   syncEmbedServerDocs();
 
   return {
+    resolve: {
+      alias: {
+        '@': fileURLToPath(new URL('./src', import.meta.url)),
+      },
+    },
     plugins: [
       react(),
+      tailwindcss(),
       tmdbDevMiddleware(env.TMDB_API_KEY),
       anilistDevMiddleware(),
       omdbDevMiddleware(env.OMDB_API_KEY),

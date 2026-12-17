@@ -1,5 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
-import { X, ChevronLeft, ChevronRight } from "lucide-react";
+import Close from "@wonder-design/icons-react/icons/close";
+import ChevronLeft from "@wonder-design/icons-react/icons/chevron-left";
+import ChevronRight from "@wonder-design/icons-react/icons/chevron-right";
 import { getSpecificCategoryAwards } from "../utils/awardsService";
 import "./MediaInsightsModal.css";
 
@@ -626,7 +628,7 @@ const MediaInsightsModal = ({ isOpen, onClose, type = "movie", media = {}, omdbD
                         onClick={onClose} 
                         aria-label="Close"
                     >
-                        <X size={20} />
+                        <Close size={20} />
                     </button>
                 </div>
 

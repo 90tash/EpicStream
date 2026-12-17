@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import { X } from "lucide-react";
+import Close from "@wonder-design/icons-react/icons/close";
 
 export default function TrailerModal({ trailer, onClose }) {
     if (!trailer) return null;
@@ -20,7 +20,7 @@ export default function TrailerModal({ trailer, onClose }) {
                         onClick={onClose}
                         aria-label="Close trailer modal"
                     >
-                        <X size={20} />
+                        <Close size={20} />
                     </button>
                 </div>
                 <div className="trailer-modal-content">

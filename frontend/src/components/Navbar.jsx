@@ -1,11 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './navbar.css';
 import { Link, NavLink, matchPath, useLocation, useNavigate } from 'react-router-dom';
-import { House, Search, Bookmark, Layers, Tv } from 'lucide-react';
+import AppWindow from '@wonder-design/icons-react/icons/app-window';
+import List from '@wonder-design/icons-react/icons/list';
+import Search from '@wonder-design/icons-react/icons/search';
+import Images from '@wonder-design/icons-react/icons/images';
+import Tv from '@wonder-design/icons-react/icons/tv';
 
 const Navbar = () => {
     const location = useLocation();
-    const isBrowsePage = ['/networks', '/mylist', '/franchises', '/franchises/:slug']
+    const isBrowsePage = ['/networks', '/mylist', '/franchises', '/franchises/:slug', '/servers']
         .some((path) => matchPath(path, location.pathname));
     const isPeoplePage = matchPath('/person/:id', location.pathname);
     const navigate = useNavigate();
@@ -50,22 +54,22 @@ const Navbar = () => {
             </Link>
             <nav ref={navRef} className="navbar-actions" aria-label="Main navigation">
                 <NavLink to="/" end className="navbar-action navbar-tab" aria-label="Home" title="Home">
-                    <House aria-hidden="true" />
+                    <AppWindow size={22} aria-hidden="true" />
                     <span>Home</span>
                 </NavLink>
                 <NavLink to="/mylist" className="navbar-action navbar-tab" aria-label="My List" title="My List">
-                    <Bookmark aria-hidden="true" />
+                    <List size={22} aria-hidden="true" />
                     <span>My List</span>
                 </NavLink>
                 <span className="navbar-divider" aria-hidden="true" />
                 <button type="button" className="navbar-action" onClick={handleSearchClick} aria-label="Search" title="Search">
-                    <Search aria-hidden="true" />
+                    <Search size={22} aria-hidden="true" />
                 </button>
                 <NavLink to="/franchises" className="navbar-action" aria-label="Franchises" title="Franchises">
-                    <Layers aria-hidden="true" />
+                    <Images size={22} aria-hidden="true" />
                 </NavLink>
                 <NavLink to="/networks" className="navbar-action" aria-label="Browse by Network" title="Browse by Network">
-                    <Tv aria-hidden="true" />
+                    <Tv size={22} aria-hidden="true" />
                 </NavLink>
             </nav>
         </header>

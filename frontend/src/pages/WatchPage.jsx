@@ -1,7 +1,13 @@
 /* eslint-disable react/prop-types */
 import { useState, useEffect, useId, useMemo, useRef } from "react";
 import { useParams, useSearchParams, useNavigate, useLocation } from "react-router-dom";
-import { ChevronLeft, ChevronDown, ChevronUp, Search, LayoutGrid, List, X, Star } from "lucide-react";
+import { ChevronLeft, ChevronDown, Star } from "lucide-react";
+import WonderChevronDown from "@wonder-design/icons-react/icons/chevron-down";
+import Close from "@wonder-design/icons-react/icons/close";
+import ChevronUp from "@wonder-design/icons-react/icons/chevron-up";
+import Grid from "@wonder-design/icons-react/icons/grid";
+import List from "@wonder-design/icons-react/icons/list";
+import Search from "@wonder-design/icons-react/icons/search";
 import toast from "react-hot-toast";
 import {
     getPlayerUrl,
@@ -995,7 +1001,7 @@ const WatchPage = () => {
                 aria-label="Close player"
                 className={`watch-close-btn ${showOverlays ? "visible" : ""}`}
             >
-                <X size={24} />
+                <Close size={24} />
             </button>
 
             {/* Floating Top-Center Controls (Server Selector & Aspect Ratio Toggle) */}
@@ -1010,10 +1016,14 @@ const WatchPage = () => {
                         aria-expanded={isProviderMenuOpen}
                     >
                         <span>Server: {getProviderLabel(selectedProvider)}</span>
-                        <ChevronDown size={15} style={{ 
-                            transform: isProviderMenuOpen ? "rotate(180deg)" : "rotate(0)", 
-                            transition: "transform 0.2s ease" 
-                        }} />
+                        <WonderChevronDown
+                            size={16}
+                            aria-hidden="true"
+                            style={{
+                                transform: isProviderMenuOpen ? "rotate(180deg)" : "rotate(0)",
+                                transition: "transform 0.2s ease",
+                            }}
+                        />
                     </button>
 
                     {isProviderMenuOpen && (
@@ -1027,7 +1037,7 @@ const WatchPage = () => {
                                 }}
                                 aria-label="Scroll up"
                             >
-                                <ChevronUp size={14} />
+                                <ChevronUp size={16} aria-hidden="true" />
                             </button>
                             <div 
                                 className="watch-provider-scroll-container" 
@@ -1066,7 +1076,7 @@ const WatchPage = () => {
                                 }}
                                 aria-label="Scroll down"
                             >
-                                <ChevronDown size={14} />
+                                <WonderChevronDown size={16} aria-hidden="true" />
                             </button>
                             <div id={adsTipId} role="tooltip" className="server-ads-tip">
                                 This server may show ads or pop-ups. Try Brave or an ad blocker to reduce them.
@@ -1107,7 +1117,7 @@ const WatchPage = () => {
                             <div className="watch-sidebar-controls-row">
                                 {/* Search Filter input (first as requested) */}
                                 <div className="watch-sidebar-filter">
-                                    <Search size={14} />
+                                    <Search size={16} aria-hidden="true" />
                                     <input
                                         type="text"
                                         value={episodeQuery}
@@ -1151,7 +1161,7 @@ const WatchPage = () => {
                                     onClick={() => setViewMode(prev => prev === "detailed" ? "list" : "detailed")}
                                     title={viewMode === "detailed" ? "Compact View" : "Detailed View"}
                                 >
-                                    {viewMode === "detailed" ? <List size={16} /> : <LayoutGrid size={16} />}
+                                    {viewMode === "detailed" ? <List size={16} aria-hidden="true" /> : <Grid size={16} aria-hidden="true" />}
                                 </button>
                             </div>
                         </div>

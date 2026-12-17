@@ -1,7 +1,10 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Star, Play, Info, Eye, Plus, Film, Bookmark } from "lucide-react";
+import { Star, Plus, Film, Bookmark } from "lucide-react";
+import Play from "@wonder-design/icons-react/icons/play";
+import Info from "@wonder-design/icons-react/icons/info-circle";
+import Eye from "@wonder-design/icons-react/icons/eye";
 import toast from "react-hot-toast";
 import RankRibbon from "./RankRibbon";
 import { useCustomListsStore } from "../stores/customLists";
@@ -121,7 +124,7 @@ export default function MediaCard({ item, mediaType, position, rankLabel, classN
                         aria-label={isUpcoming ? "Watch Trailer" : "Play"}
                         onClick={handlePlay}
                     >
-                        <Play size={16} fill="currentColor" />
+                        <Play size={16} />
                     </button>
                     <button
                         type="button"

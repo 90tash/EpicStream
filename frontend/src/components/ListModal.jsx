@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
-import { Check } from "lucide-react";
+import Check from "@wonder-design/icons-react/icons/check";
+import ListActionDialog from "./ListActionDialog";
 import { useWatchlistStore } from "../stores/watchlist";
 import { useCustomListsStore } from "../stores/customLists";
 import { getMediaType } from "../utils/tmdb";
@@ -8,20 +9,12 @@ const ListModal = ({ item, anchorRect, onClose }) => {
     const { customLists, toggleItemInList, getListsForItem, createList } = useCustomListsStore();
     const itemId = item.id;
     const inWatchlist = useWatchlistStore(state => state.isItemInList(itemId));
-    
-    const [isCreatingInline, setIsCreatingInline] = useState(false);
-    const [newListNameInline, setNewListNameInline] = useState("");
-    const inlineInputRef = useRef(null);
+
+    const [isCreatingList, setIsCreatingList] = useState(false);
     const menuRef = useRef(null);
 
     const type = item.media_type || getMediaType(item);
     const activeLists = getListsForItem(itemId);
-
-    useEffect(() => {
-        if (isCreatingInline && inlineInputRef.current) {
-            inlineInputRef.current.focus();
-        }
-    }, [isCreatingInline]);
 
     useEffect(() => {
         if (anchorRect && menuRef.current) {
@@ -56,20 +49,12 @@ const ListModal = ({ item, anchorRect, onClose }) => {
             menu.style.left = `${left}px`;
             menu.style.margin = '0';
         }
-    }, [anchorRect, isCreatingInline]); // Re-run if it expands (isCreatingInline changes)
+    }, [anchorRect]);
 
-    const handleCreateListInline = (e) => {
-        e.preventDefault();
-        const trimmed = newListNameInline.trim();
-        if (!trimmed) return;
-        const res = createList(trimmed);
-        if (res.success) {
-            toggleItemInList(res.list.id, item, type);
-            setIsCreatingInline(false);
-            setNewListNameInline("");
-        } else {
-            alert(res.error);
-        }
+    const handleCreateList = (name) => {
+        const result = createList(name);
+        if (result.success) toggleItemInList(result.list.id, item, type);
+        return result;
     };
 
     const containerStyle = anchorRect 
@@ -81,65 +66,49 @@ const ListModal = ({ item, anchorRect, onClose }) => {
         : { position: 'relative', top: 'auto', left: 'auto', margin: 'auto' };
 
     return (
-        <div className="collection-modal-overlay" onClick={onClose} style={containerStyle}>
-            <div ref={menuRef} className="season-dropdown-menu lists-menu" onClick={(e) => e.stopPropagation()} style={menuStyle}>
-                <div className="dropdown-options">
-                    <button 
-                        className={`season-option ${inWatchlist ? 'active' : ''}`}
-                        onClick={() => toggleItemInList("watchlist", item, type)}
-                    >
-                        <span className="season-option-text">My Watchlist</span>
-                        {inWatchlist && <Check size={16} className="active-tick" />}
-                    </button>
-
-                    {customLists.map(list => (
+        <>
+            <div className="collection-modal-overlay" onClick={onClose} style={containerStyle}>
+                <div ref={menuRef} className="season-dropdown-menu lists-menu" onClick={(e) => e.stopPropagation()} style={menuStyle}>
+                    <div className="dropdown-options">
                         <button 
-                            key={list.id}
-                            className={`season-option ${activeLists.includes(list.id) ? 'active' : ''}`}
-                            onClick={() => toggleItemInList(list.id, item, type)}
+                            className={`season-option ${inWatchlist ? 'active' : ''}`}
+                            onClick={() => toggleItemInList("watchlist", item, type)}
                         >
-                            <span className="season-option-text">{list.name}</span>
-                            {activeLists.includes(list.id) && <Check size={16} className="active-tick" />}
+                            <span className="season-option-text">My Watchlist</span>
+                            {inWatchlist && <Check size={16} className="active-tick" />}
                         </button>
-                    ))}
-                </div>
 
-                {isCreatingInline ? (
-                    <div className="dropdown-inline-create-container">
-                        <form className="dropdown-inline-create" onSubmit={handleCreateListInline}>
-                            <input 
-                                ref={inlineInputRef}
-                                type="text"
-                                className="inline-create-input"
-                                placeholder="New list name..."
-                                value={newListNameInline}
-                                onChange={(e) => setNewListNameInline(e.target.value.slice(0, 50))}
-                                maxLength={50}
-                            />
-                            <span className="inline-create-divider" />
+                        {customLists.map(list => (
                             <button 
-                                type="submit" 
-                                className="inline-create-submit-tick" 
-                                disabled={!newListNameInline.trim()}
-                                onClick={handleCreateListInline}
-                                aria-label="Create List"
+                                key={list.id}
+                                className={`season-option ${activeLists.includes(list.id) ? 'active' : ''}`}
+                                onClick={() => toggleItemInList(list.id, item, type)}
                             >
-                                <Check size={16} />
+                                <span className="season-option-text">{list.name}</span>
+                                {activeLists.includes(list.id) && <Check size={16} className="active-tick" />}
                             </button>
-                        </form>
+                        ))}
                     </div>
-                ) : (
-                    <button 
+
+                    <button
+                        type="button"
                         className="season-option create-list-option"
                         style={{ display: 'flex', gap: '8px', alignItems: 'center' }}
-                        onClick={() => setIsCreatingInline(true)}
+                        onClick={() => setIsCreatingList(true)}
                     >
                         <span className="create-list-plus">+</span>
                         <span className="season-option-text">Create new list</span>
                     </button>
-                )}
+                </div>
             </div>
-        </div>
+            {isCreatingList && (
+                <ListActionDialog
+                    action="create"
+                    onClose={() => setIsCreatingList(false)}
+                    onSubmit={handleCreateList}
+                />
+            )}
+        </>
     );
 };
 

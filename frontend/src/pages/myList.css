@@ -606,6 +606,10 @@
 }
 
 /* Vertical List View Styles */
+.lists-vertical-list[hidden] {
+    display: none;
+}
+
 .lists-vertical-list {
     display: flex;
     flex-direction: column;

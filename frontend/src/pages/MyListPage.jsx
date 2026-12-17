@@ -1,11 +1,18 @@
-import { useEffect, useState, useRef } from "react";
-import { ChevronDown, ChevronUp, List, Plus, Shuffle, Trash2, Pencil, Check, X, Edit2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ChevronDown, ChevronUp, List } from "lucide-react";
+import Check from "@wonder-design/icons-react/icons/check";
+import Close from "@wonder-design/icons-react/icons/close";
+import Pencil from "@wonder-design/icons-react/icons/pencil";
+import Plus from "@wonder-design/icons-react/icons/plus";
+import Trash from "@wonder-design/icons-react/icons/trash";
 import { useNavigate } from "react-router-dom";
 import { useWatchlistStore } from "../stores/watchlist";
 import { useCustomListsStore } from "../stores/customLists";
 import { imageUrl } from "../utils/tmdb";
 import { getHistory, removeFromHistory } from "../utils/history";
 import CardCue from "../components/CardCue";
+import ListActionDialog from "../components/ListActionDialog";
+import CompactListsTable from "../components/CompactListsTable";
 import "./myList.css";
 
 const RANDOM_LIST_NAMES = [
@@ -31,42 +38,16 @@ const MyListPage = () => {
     const { watchlist } = useWatchlistStore();
     const { customLists, createList, deleteList, toggleItemInList, moveList, renameList } = useCustomListsStore();
 
-    const [isCreationBarOpen, setIsCreationBarOpen] = useState(false);
-    const [listName, setListName] = useState("");
+    const [compactView, setCompactView] = useState(false);
+    const [listDialog, setListDialog] = useState(null);
     const [expandedListId, setExpandedListId] = useState(null);
     const [isEditingList, setIsEditingList] = useState(false);
     const [isReordering, setIsReordering] = useState(false);
-    const [renamingListId, setRenamingListId] = useState(null);
-    const [renameValue, setRenameValue] = useState("");
     const [currentlyWatching, setCurrentlyWatching] = useState([]);
-    const inputRef = useRef(null);
 
     useEffect(() => {
         setIsEditingList(false);
     }, [expandedListId]);
-
-    useEffect(() => {
-        if (isReordering) {
-            setExpandedListId(null);
-            setIsCreationBarOpen(false);
-        } else {
-            setRenamingListId(null);
-            setRenameValue("");
-        }
-    }, [isReordering]);
-
-    const handleSaveRename = (id) => {
-        const trimmed = renameValue.trim();
-        if (!trimmed) {
-            setRenamingListId(null);
-            return;
-        }
-        const res = renameList(id, trimmed);
-        if (!res.success) {
-            alert(res.error || "Failed to rename list.");
-        }
-        setRenamingListId(null);
-    };
 
     useEffect(() => {
         window.scrollTo(0, 0);
@@ -77,44 +58,15 @@ const MyListPage = () => {
         };
     }, []);
 
-    useEffect(() => {
-        if (isCreationBarOpen && inputRef.current) {
-            inputRef.current.focus();
-        }
-    }, [isCreationBarOpen]);
-
     const handleItemClick = (item) => {
         navigate(`/${item.type}/${item.id}`, { state: { movie: item } });
     };
 
-    const handleShuffleName = () => {
-        const randomIndex = Math.floor(Math.random() * RANDOM_LIST_NAMES.length);
-        const name = RANDOM_LIST_NAMES[randomIndex];
-        setListName(name);
-        if (inputRef.current) {
-            inputRef.current.focus();
-        }
-    };
-
-    const handleCreateList = (e) => {
-        if (e) e.preventDefault();
-        const trimmed = listName.trim();
-        if (!trimmed) return;
-
-        const res = createList(trimmed);
-        if (res.success) {
-            setListName("");
-            setIsCreationBarOpen(false);
-        }
-    };
-
-    const handleDeleteList = (id, name) => {
-        if (window.confirm(`Are you sure you want to delete the list "${name}"?`)) {
-            deleteList(id);
-            if (expandedListId === id) {
-                setExpandedListId(null);
-            }
-        }
+    const submitListAction = (name) => {
+        if (listDialog.action === "create") return createList(name);
+        if (listDialog.action === "rename") return renameList(listDialog.list.id, name);
+        deleteList(listDialog.list.id);
+        if (expandedListId === listDialog.list.id) setExpandedListId(null);
     };
 
     // Combine default watchlist and custom lists
@@ -135,8 +87,7 @@ const MyListPage = () => {
     ];
 
     const totalListsCount = allLists.length;
-    const showEmptyState = customLists.length === 0 && allLists.every((list) => list.items.length === 0)
-        && !isCreationBarOpen;
+    const showEmptyState = customLists.length === 0 && allLists.every((list) => list.items.length === 0);
 
     return (
         <div className="my-list-page">
@@ -146,87 +97,76 @@ const MyListPage = () => {
                         <h1>My Lists</h1>
                         <p>{totalListsCount} / 16 lists</p>
                     </header>
-                    {!showEmptyState && <div className="topbar-actions">
+                    {(!showEmptyState || compactView) && <div className="topbar-actions">
                         <button 
                             className={`my-list-action edit-lists-btn ${isReordering ? 'active' : ''}`}
-                            onClick={() => setIsReordering(!isReordering)}
+                            onClick={() => {
+                                setCompactView(false);
+                                setExpandedListId(null);
+                                setIsReordering(!isReordering);
+                            }}
                             title={isReordering ? "Done reordering" : "Reorder lists"}
                         >
                             {isReordering ? <Check size={18} /> : <Pencil size={18} />}
                         </button>
-                        <button 
-                            className={`my-list-action ${isCreationBarOpen ? 'active' : ''}`}
-                            onClick={() => setIsCreationBarOpen(!isCreationBarOpen)}
-                            disabled={totalListsCount >= 16 && !isCreationBarOpen}
+                        <button
+                            type="button"
+                            className={`my-list-action${compactView ? " active" : ""}`}
+                            aria-pressed={compactView}
+                            onClick={() => {
+                                setIsReordering(false);
+                                setCompactView(!compactView);
+                            }}
                         >
-                            {isCreationBarOpen ? "Cancel" : (
-                                <>
-                                    <Plus size={18} />
-                                    New List
-                                </>
-                            )}
+                            <List size={18} aria-hidden="true" /> Compact
+                        </button>
+                        <button
+                            type="button"
+                            className="my-list-action"
+                            onClick={() => setListDialog({ action: "create" })}
+                            disabled={totalListsCount >= 16}
+                        >
+                            <Plus size={18} aria-hidden="true" /> New List
                         </button>
                     </div>}
                 </div>
 
-                {showEmptyState && (
+                {showEmptyState && !compactView && (
                     <section className="my-list-empty-state" aria-labelledby="start-list-heading">
                         <div className="my-list-empty-folder" aria-hidden="true"><Plus size={24} /></div>
                         <h2 id="start-list-heading">Start your first list</h2>
                         <p>Save movies and shows for later, or keep your favorites together in a custom list.</p>
-                        <button type="button" className="my-list-action" onClick={() => setIsCreationBarOpen(true)}>
+                        <button type="button" className="my-list-action" onClick={() => setListDialog({ action: "create" })}>
                             <Plus size={18} aria-hidden="true" /> New List
                         </button>
                     </section>
                 )}
 
-                {/* Inline Creation Bar */}
-                {isCreationBarOpen && (
-                    <form className="inline-creation-bar" onSubmit={handleCreateList}>
-                        <input
-                            ref={inputRef}
-                            type="text"
-                            className="inline-creation-input"
-                            placeholder="List name..."
-                            value={listName}
-                            onChange={(e) => setListName(e.target.value.slice(0, 50))}
-                            maxLength={50}
-                        />
-                        {listName && (
-                            <button
-                                type="button"
-                                className="inline-creation-clear-btn"
-                                onClick={() => {
-                                    setListName("");
-                                    if (inputRef.current) inputRef.current.focus();
-                                }}
-                                aria-label="Clear list name"
-                            >
-                                <X size={18} />
-                            </button>
-                        )}
-                        <div className="inline-creation-actions">
-                            <button
-                                type="button"
-                                className="shuffle-btn"
-                                onClick={handleShuffleName}
-                                title="Suggest a random list name"
-                            >
-                                <Shuffle size={14} />
-                            </button>
-                            <button
-                                type="submit"
-                                className="create-btn"
-                                disabled={listName.trim().length === 0}
-                            >
-                                Create
-                            </button>
-                        </div>
-                    </form>
+                {listDialog && (
+                    <ListActionDialog
+                        action={listDialog.action}
+                        listName={listDialog.list?.name}
+                        onClose={() => setListDialog(null)}
+                        onSubmit={submitListAction}
+                        suggestName={listDialog.action === "create"
+                            ? () => RANDOM_LIST_NAMES[Math.floor(Math.random() * RANDOM_LIST_NAMES.length)]
+                            : undefined}
+                    />
                 )}
 
-                {/* Vertical Expandable List of Folders */}
-                <div className="lists-vertical-list">
+                {compactView && (
+                    <CompactListsTable
+                        lists={allLists}
+                        onOpen={(id) => {
+                            setExpandedListId(id);
+                            setCompactView(false);
+                        }}
+                        onRename={(list) => setListDialog({ action: "rename", list })}
+                        onDelete={(list) => setListDialog({ action: "delete", list })}
+                    />
+                )}
+
+                <div className="lists-vertical-list" hidden={compactView}>
                     {allLists.map((list) => {
                         const isExpanded = expandedListId === list.id;
 
@@ -243,49 +183,22 @@ const MyListPage = () => {
                                     }}
                                 >
                                     <div className="row-details">
-                                        {renamingListId === list.id ? (
-                                            <form 
-                                                className="rename-form" 
-                                                onSubmit={(e) => {
-                                                    e.preventDefault();
-                                                    handleSaveRename(list.id);
-                                                }}
-                                                onClick={(e) => e.stopPropagation()}
-                                            >
-                                                <input
-                                                    type="text"
-                                                    className="rename-input"
-                                                    value={renameValue}
-                                                    onChange={(e) => setRenameValue(e.target.value.slice(0, 50))}
-                                                    maxLength={50}
-                                                    autoFocus
-                                                    onBlur={() => handleSaveRename(list.id)}
-                                                    onKeyDown={(e) => {
-                                                        if (e.key === "Escape") {
-                                                            setRenamingListId(null);
-                                                        }
+                                        <div className="row-name-wrap">
+                                            <h3 className="row-name">{list.name}</h3>
+                                            {isReordering && !list.isDefault && (
+                                                <button
+                                                    type="button"
+                                                    className="rename-btn"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        setListDialog({ action: "rename", list });
                                                     }}
-                                                />
-                                            </form>
-                                        ) : (
-                                            <div className="row-name-wrap">
-                                                <h3 className="row-name">{list.name}</h3>
-                                                {isReordering && !list.isDefault && (
-                                                    <button
-                                                        type="button"
-                                                        className="rename-btn"
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            setRenamingListId(list.id);
-                                                            setRenameValue(list.name);
-                                                        }}
-                                                        title="Rename List"
-                                                    >
-                                                        <Edit2 size={13} />
-                                                    </button>
-                                                )}
-                                            </div>
-                                        )}
+                                                    title="Rename List"
+                                                >
+                                                    <Pencil size={13} />
+                                                </button>
+                                            )}
+                                        </div>
                                         <p className="row-meta">
                                             {list.isDefault ? "Default list • " : ""}
                                             {list.items.length} {list.items.length === 1 ? 'item' : 'items'}
@@ -332,11 +245,11 @@ const MyListPage = () => {
                                                         className="expanded-action-btn delete-list-btn"
                                                         onClick={(e) => {
                                                             e.stopPropagation();
-                                                            handleDeleteList(list.id, list.name);
+                                                            setListDialog({ action: "delete", list });
                                                         }}
                                                         title="Delete entire list"
                                                     >
-                                                        <Trash2 size={16} />
+                                                        <Trash size={16} />
                                                     </button>
                                                 )}
                                             </div>
@@ -386,7 +299,7 @@ const MyListPage = () => {
                                                             />
                                                             {isEditingList ? (
                                                                 <span className="remove-item-badge" aria-hidden="true">
-                                                                    <X size={14} />
+                                                                    <Close size={14} />
                                                                 </span>
                                                             ) : <CardCue />}
                                                         </span>

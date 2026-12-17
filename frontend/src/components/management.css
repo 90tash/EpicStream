@@ -1,0 +1,139 @@
+.management-table-wrap {
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+}
+
+.management-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.management-table th,
+.management-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.management-table thead th {
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.management-table tbody th {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.management-table tbody tr:last-child td,
+.management-table tbody tr:last-child th {
+    border-bottom: 0;
+}
+
+.management-row-actions,
+.management-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.management-button {
+    padding: 7px 10px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--panel-soft);
+    color: var(--text);
+    cursor: pointer;
+}
+
+.management-button:hover:not(:disabled) {
+    border-color: var(--text-muted);
+}
+
+.management-button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.management-button-primary {
+    background: var(--accent);
+    color: var(--bg);
+}
+
+.management-dialog-overlay,
+.management-dialog {
+    position: fixed;
+    z-index: 100100;
+}
+
+.management-dialog-overlay {
+    inset: 0;
+    background: rgb(0 0 0 / 70%);
+}
+
+.management-dialog {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(420px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--panel);
+    color: var(--text);
+}
+
+.management-dialog h2 {
+    margin-bottom: 8px;
+}
+
+.management-dialog p {
+    color: var(--text-muted);
+}
+
+.management-dialog-field {
+    display: grid;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.management-dialog-field button {
+    justify-self: start;
+}
+
+.management-dialog input,
+.server-catalog-search input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel-soft);
+    color: var(--text);
+}
+
+.management-dialog-actions {
+    justify-content: flex-end;
+    margin-top: 16px;
+}
+
+.management-dialog-error {
+    margin-top: 8px;
+}
+
+.server-catalog-search {
+    display: grid;
+    gap: 8px;
+    max-width: 380px;
+    margin: 16px 0;
+}
+
+.server-catalog-count {
+    margin-bottom: 12px;
+    color: var(--text-muted);
+}

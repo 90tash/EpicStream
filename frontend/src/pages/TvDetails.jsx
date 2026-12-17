@@ -1,9 +1,16 @@
 import { useLocation, useParams, useNavigate, Link } from "react-router-dom";
 import { useEffect, useState, useRef, Fragment } from "react";
-import { ChevronLeft, ChevronRight, Star, ChevronDown, LayoutGrid, Plus, Check, X, Bookmark, Heart, Play, Eye, Info, ArrowUpRight, Clock } from "lucide-react";
+import { Star, ChevronDown, LayoutGrid, Plus, Check, Bookmark, Heart, ArrowUpRight, Clock } from "lucide-react";
+import ChevronLeft from "@wonder-design/icons-react/icons/chevron-left";
+import ChevronRight from "@wonder-design/icons-react/icons/chevron-right";
+import Close from "@wonder-design/icons-react/icons/close";
+import Eye from "@wonder-design/icons-react/icons/eye";
+import Info from "@wonder-design/icons-react/icons/info-circle";
+import Play from "@wonder-design/icons-react/icons/play";
 import "./movieTvDetails.css";
 import toast from "react-hot-toast";
 import ListModal from "../components/ListModal";
+import ListActionDialog from "../components/ListActionDialog";
 import MediaCard from "../components/MediaCard";
 import CastCard from "../components/CastCard";
 import CardCue from "../components/CardCue";
@@ -86,12 +93,9 @@ const TvDetails = () => {
     const { toggleItem, isItemInList } = useWatchlistStore();
     const { customLists, toggleItemInList, getListsForItem, createList } = useCustomListsStore();
     const [showListDropdown, setShowListDropdown] = useState(false);
-    const [isCreatingInline, setIsCreatingInline] = useState(false);
+    const [isCreatingList, setIsCreatingList] = useState(false);
     const [showInsightsModal, setShowInsightsModal] = useState(false);
-    const [newListNameInline, setNewListNameInline] = useState("");
     const dropdownRef = useRef(null);
-    const inlineInputRefDesktop = useRef(null);
-    const inlineInputRefMobile = useRef(null);
 
     const [isWatched, setIsWatched] = useState(() => {
         const history = getHistory();
@@ -156,8 +160,6 @@ const TvDetails = () => {
             }
             if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
                 setShowListDropdown(false);
-                setIsCreatingInline(false);
-                setNewListNameInline("");
             }
         };
         document.addEventListener("mousedown", handleClickOutside);
@@ -167,20 +169,7 @@ const TvDetails = () => {
     }, []);
 
     useEffect(() => {
-        if (isCreatingInline) {
-            if (inlineInputRefDesktop.current) {
-                inlineInputRefDesktop.current.focus();
-            }
-            if (inlineInputRefMobile.current) {
-                inlineInputRefMobile.current.focus();
-            }
-        }
-    }, [isCreatingInline]);
-
-    useEffect(() => {
         if (!showListDropdown) {
-            setIsCreatingInline(false);
-            setNewListNameInline("");
         }
     }, [showListDropdown]);
 
@@ -383,27 +372,13 @@ const TvDetails = () => {
         .filter(network => Boolean(network.logo_path))
         .slice(0, 4);
 
-    const handleCreateListInline = (e) => {
-        if (e) e.preventDefault();
-        const trimmed = newListNameInline.trim();
-        if (!trimmed) return;
-        const res = createList(trimmed);
-        if (res.success) {
-            toast.success(`List "${res.list.name}" created!`);
-            toggleItemInList(res.list.id, tv, "tv");
-            setNewListNameInline("");
-            if (inlineInputRefDesktop.current) {
-                inlineInputRefDesktop.current.value = "";
-                inlineInputRefDesktop.current.blur();
-            }
-            if (inlineInputRefMobile.current) {
-                inlineInputRefMobile.current.value = "";
-                inlineInputRefMobile.current.blur();
-            }
-            setIsCreatingInline(false);
-        } else {
-            toast.error(res.error || "Failed to create list.");
+    const handleCreateList = (name) => {
+        const result = createList(name);
+        if (result.success) {
+            toast.success(`List "${result.list.name}" created!`);
+            toggleItemInList(result.list.id, tv, "tv");
         }
+        return result;
     };
 
     // Filter for the dropdown
@@ -494,7 +469,7 @@ const TvDetails = () => {
                                     title="Watch Trailer"
                                     aria-label="Watch Trailer"
                                 >
-                                    <Play size={20} fill="currentColor" />
+                                    <Play size={20} />
                                     <span>Watch Trailer</span>
                                 </button>
                             ) : (
@@ -572,41 +547,17 @@ const TvDetails = () => {
                                             ))}
                                         </div>
 
-                                        {isCreatingInline ? (
-                                            <div className="dropdown-inline-create-container">
-                                                <form className="dropdown-inline-create" onSubmit={handleCreateListInline}>
-                                                    <input 
-                                                        key="desktop-inline-input"
-                                                        ref={inlineInputRefDesktop}
-                                                        type="text"
-                                                        className="inline-create-input"
-                                                        placeholder="New list name..."
-                                                        value={newListNameInline}
-                                                        onChange={(e) => setNewListNameInline(e.target.value.slice(0, 50))}
-                                                        maxLength={50}
-                                                    />
-                                                    <span className="inline-create-divider" />
-                                                    <button 
-                                                        type="submit" 
-                                                        className="inline-create-submit-tick" 
-                                                        disabled={!newListNameInline.trim()}
-                                                        onClick={handleCreateListInline}
-                                                        aria-label="Create List"
-                                                    >
-                                                        <Check size={16} />
-                                                    </button>
-                                                </form>
-                                            </div>
-                                        ) : (
-                                            <button 
-                                                className="season-option create-list-option"
-                                                style={{ color: 'var(--accent)', justifyContent: 'flex-start', gap: '8px' }}
-                                                onClick={() => setIsCreatingInline(true)}
-                                            >
-                                                <Plus size={14} />
-                                                <span className="season-option-text">Create New List</span>
-                                            </button>
-                                        )}
+                                        <button
+                                            className="season-option create-list-option"
+                                            style={{ color: 'var(--accent)', justifyContent: 'flex-start', gap: '8px' }}
+                                            onClick={() => {
+                                                setShowListDropdown(false);
+                                                setIsCreatingList(true);
+                                            }}
+                                        >
+                                            <Plus size={14} />
+                                            <span className="season-option-text">Create New List</span>
+                                        </button>
                                     </div>
                                 )}
                             </div>
@@ -633,7 +584,7 @@ const TvDetails = () => {
                                 title="Insights"
                                 aria-label="Open Insights"
                             >
-                                <Info size={14} strokeWidth={2.2} />
+                                <Info size={14} />
                             </button>
                         </div>
                         <div className="director-synopsis-group">
@@ -1036,41 +987,17 @@ const TvDetails = () => {
                             ))}
                         </div>
 
-                        {isCreatingInline ? (
-                            <div className="dropdown-inline-create-container">
-                                <form className="dropdown-inline-create" onSubmit={handleCreateListInline}>
-                                    <input 
-                                        key="mobile-inline-input"
-                                        ref={inlineInputRefMobile}
-                                        type="text"
-                                        className="inline-create-input"
-                                        placeholder="New list name..."
-                                        value={newListNameInline}
-                                        onChange={(e) => setNewListNameInline(e.target.value.slice(0, 50))}
-                                        maxLength={50}
-                                    />
-                                    <span className="inline-create-divider" />
-                                    <button 
-                                        type="submit" 
-                                        className="inline-create-submit-tick" 
-                                        disabled={!newListNameInline.trim()}
-                                        onClick={handleCreateListInline}
-                                        aria-label="Create List"
-                                    >
-                                        <Check size={16} />
-                                    </button>
-                                </form>
-                            </div>
-                        ) : (
-                            <button 
-                                className="season-option create-list-option"
-                                style={{ color: 'var(--accent)', justifyContent: 'flex-start', gap: '8px' }}
-                                onClick={() => setIsCreatingInline(true)}
-                            >
-                                <Plus size={14} />
-                                <span className="season-option-text">Create New List</span>
-                            </button>
-                        )}
+                        <button
+                            className="season-option create-list-option"
+                            style={{ color: 'var(--accent)', justifyContent: 'flex-start', gap: '8px' }}
+                            onClick={() => {
+                                setShowListDropdown(false);
+                                setIsCreatingList(true);
+                            }}
+                        >
+                            <Plus size={14} />
+                            <span className="season-option-text">Create New List</span>
+                        </button>
                     </div>
                 </div>
             )}
@@ -1118,6 +1045,14 @@ const TvDetails = () => {
                 </div>
             )}
             
+            {isCreatingList && (
+                <ListActionDialog
+                    action="create"
+                    onClose={() => setIsCreatingList(false)}
+                    onSubmit={handleCreateList}
+                />
+            )}
+
             {listModalItem && (
                 <ListModal 
                     item={listModalItem.item ?? listModalItem} 
@@ -1142,7 +1077,7 @@ const TvDetails = () => {
                                 onClick={() => setSelectedTrailer(null)}
                                 aria-label="Close trailer modal"
                             >
-                                <X size={20} />
+                                <Close size={20} />
                             </button>
                         </div>
                         <div className="trailer-modal-content">

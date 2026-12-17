@@ -1,7 +1,9 @@
 /* eslint-disable react/prop-types */
 import { useState, useCallback, useEffect, useId, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import ChevronLeft from "@wonder-design/icons-react/icons/chevron-left";
+import ChevronRight from "@wonder-design/icons-react/icons/chevron-right";
 import useScrollArrows from "../hooks/useScrollArrows";
 import { fetchNetworkCatalogPage } from "../utils/networkCatalog";
 import MediaCard from "./MediaCard";
