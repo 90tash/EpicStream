@@ -7,9 +7,9 @@ Edit [the server list](src/utils/watchProviders.js) to add, remove, or reorder e
 | # | Server | Provider ID | Star badge | Ads badge |
 | ---: | --- | --- | :---: | :---: |
 | 1 | Rift(Best-Server) | `vidrift` | ✓ |  |
-| 2 | Star(Multi/Best) | `vidstuck` | ✓ |  |
-| 3 | Goku(Multi-Server) | `viduki_multi` | ✓ | ✓ |
-| 4 | Nova(Fast/HD) | `vidy` | ✓ | ✓ |
+| 2 | Nova(Fast/HD) | `vidy` | ✓ | ✓ |
+| 3 | Star(Multi/Best) | `vidstuck` | ✓ | ✓ |
+| 4 | Goku(Multi-Server) | `viduki_multi` | ✓ | ✓ |
 | 5 | Vayu(Best-Server) | `nxsha` | ✓ | ✓ |
 | 6 | Eclipse(Multi-Server) | `vidbolt` |  | ✓ |
 | 7 | Queen(4k/Fast) | `vidqueen` | ✓ | ✓ |

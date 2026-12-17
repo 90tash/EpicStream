@@ -2789,21 +2789,35 @@
     gap: 8px;
 }
 
-/* Ads icon styling - custom SVG icon representing server contains ads */
-.server-ads-icon {
-    width: 14px;
-    height: 14px;
-    fill: #ffffff; /* Monochrome color matching site accent */
+.server-ads-badge {
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    transition: transform 0.2s ease, fill 0.2s ease;
+    gap: 4px;
+    padding: 2px 5px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 4px;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 11px;
+    line-height: 1;
 }
 
-.watch-provider-option:hover .server-ads-icon {
-    transform: scale(1.1);
-    fill: #ff4d5a;
+.server-ads-tip {
+    position: absolute;
+    top: calc(100% + 6px);
+    inset-inline: 0;
+    padding: 8px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 8px;
+    background: #17181b;
+    color: #ededed;
+    font-size: 12px;
+    line-height: 1.4;
+    visibility: hidden;
+}
+
+.watch-provider-dropdown:has(.server-ads-badge:hover, .watch-provider-option[aria-describedby]:focus-visible) .server-ads-tip {
+    visibility: visible;
 }
 
 /* =========================================================================

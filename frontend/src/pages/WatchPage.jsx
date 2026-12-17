@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types */
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useId, useMemo, useRef } from "react";
 import { useParams, useSearchParams, useNavigate, useLocation } from "react-router-dom";
-import { ChevronLeft, ChevronDown, ChevronUp, Search, LayoutGrid, List, X, Star } from "lucide-react";
+import { AppWindow, ChevronLeft, ChevronDown, ChevronUp, Search, LayoutGrid, List, X, Star } from "lucide-react";
 import toast from "react-hot-toast";
 import {
     getPlayerUrl,
@@ -15,6 +15,7 @@ import {
     VIDCINE_ORIGIN,
     VIDORA_ORIGIN,
     VIDSTUCK_ORIGIN,
+    VIDSTUCK_BACKUP_ORIGIN,
     BINGR_ORIGIN,
 } from "../utils/tmdb";
 import { addToHistory, updateHistoryProgress, getHistory, getWatchedEpisodes } from "../utils/history";
@@ -33,7 +34,7 @@ const URL_RESUME_PLAYER_ORIGINS = new Map([
     ["vidora", VIDORA_ORIGIN],
 ]);
 
-const VIDSTUCK_ORIGINS = [VIDSTUCK_ORIGIN, "https://www.vidstuck.cc"];
+const VIDSTUCK_ORIGINS = [VIDSTUCK_ORIGIN, VIDSTUCK_BACKUP_ORIGIN, "https://www.vidstuck.cc"];
 const RETIRED_WATCH_PROVIDERS = new Set(["cinemaos", "ninja", "peachify", "zen"]);
 
 const getPositiveInt = (value, fallback) => {
@@ -87,18 +88,12 @@ const getProviderLabel = (provider) => {
     return WATCH_PROVIDERS.find(({ id }) => id === provider)?.name ?? labels[provider] ?? provider;
 };
 
-const AdsIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="server-ads-icon" aria-label="Contains ads">
-        <title>contain-ads</title>
-        <path fillRule="evenodd" clipRule="evenodd" d="M12 2L1 21h22L12 2zm-1 7h2v5h-2V9zm2 8h-2v-2h2v2z" />
-    </svg>
-);
-
 const WatchPage = () => {
     const { type, id } = useParams();
     const [searchParams, setSearchParams] = useSearchParams();
     const navigate = useNavigate();
     const location = useLocation();
+    const adsTipId = useId();
 
     const mediaType = type === "tv" ? "tv" : "movie";
     const season = getPositiveInt(searchParams.get("season"), 1);
@@ -533,6 +528,8 @@ const WatchPage = () => {
             ];
 
             if (event.origin !== progressPlayerOrigin && !trustedOrigins.includes(event.origin)) return;
+            if (VIDSTUCK_ORIGINS.includes(event.origin) &&
+                (selectedProvider !== "vidstuck" || event.source !== iframeRef.current?.contentWindow)) return;
 
             try {
                 let data = event.data;
@@ -1044,6 +1041,7 @@ const WatchPage = () => {
                                         key={provider.id}
                                         type="button"
                                         className={`watch-provider-option ${selectedProvider === provider.id ? "active" : ""}`}
+                                        aria-describedby={provider.ads ? adsTipId : undefined}
                                         onClick={() => {
                                             setSelectedProvider(provider.id);
                                             setIsProviderMenuOpen(false);
@@ -1051,7 +1049,12 @@ const WatchPage = () => {
                                     >
                                         <div className="watch-provider-name-wrapper">
                                             <span>{provider.name}</span>
-                                             {provider.ads && <AdsIcon />}
+                                            {provider.ads && (
+                                                <span className="server-ads-badge" aria-hidden="true">
+                                                    <AppWindow size={12} />
+                                                    Ads
+                                                </span>
+                                            )}
                                         </div>
                                         {provider.rec && <Star size={13} fill="var(--accent)" color="var(--accent)" className="server-rec-star" />}
                                     </button>
@@ -1068,6 +1071,9 @@ const WatchPage = () => {
                             >
                                 <ChevronDown size={14} />
                             </button>
+                            <div id={adsTipId} role="tooltip" className="server-ads-tip">
+                                This server may show ads or pop-ups. Try Brave or an ad blocker to reduce them.
+                            </div>
                         </div>
                     )}
                 </div>

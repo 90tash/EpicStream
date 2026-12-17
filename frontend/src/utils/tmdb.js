@@ -4,7 +4,8 @@ export const VIDQUEEN_ORIGIN = "https://vidqueen.st";
 export const CINEZO_ORIGIN = "https://player.cinezo.live";
 export const VIDCINE_ORIGIN = "https://player.vidcine.net";
 export const VIDORA_ORIGIN = "https://vidora.ac";
-export const VIDSTUCK_ORIGIN = "https://vidstuck.cc";
+export const VIDSTUCK_ORIGIN = "https://0vidads.top";
+export const VIDSTUCK_BACKUP_ORIGIN = "https://vidstuck.cc";
 export const BINGR_ORIGIN = "https://bingr.st";
 
 // Both default skins accept progress colors with a luminance of 0.30 or less.

@@ -1,8 +1,8 @@
 export const WATCH_PROVIDERS = [
     { id: "vidrift", name: "Rift(Best-Server)", rec: true },
-    { id: "vidstuck", name: "Star(Multi/Best)", rec: true, sandbox: false },
-    { id: "viduki_multi", name: "Goku(Multi-Server)", rec: true, ads: true, sandbox: false },
     { id: "vidy", name: "Nova(Fast/HD)", rec: true, ads: true, sandbox: false },
+    { id: "vidstuck", name: "Star(Multi/Best)", rec: true, ads: true, sandbox: false },
+    { id: "viduki_multi", name: "Goku(Multi-Server)", rec: true, ads: true, sandbox: false },
     { id: "nxsha", name: "Vayu(Best-Server)", rec: true, ads: true },
     { id: "vidbolt", name: "Eclipse(Multi-Server)", ads: true, sandbox: false },
     { id: "vidqueen", name: "Queen(4k/Fast)", rec: true, ads: true, sandbox: false },
