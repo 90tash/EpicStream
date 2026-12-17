@@ -13,6 +13,8 @@ import { getHistory, removeFromHistory } from "../utils/history";
 import CardCue from "../components/CardCue";
 import ListActionDialog from "../components/ListActionDialog";
 import CompactListsTable from "../components/CompactListsTable";
+import { BlurFade } from "../components/ui/blur-fade";
+import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
 import "./myList.css";
 
 const RANDOM_LIST_NAMES = [
@@ -35,6 +37,8 @@ const RANDOM_LIST_NAMES = [
 
 const MyListPage = () => {
     const navigate = useNavigate();
+    const reduceMotion = usePrefersReducedMotion();
+    const EmptyStateCopy = reduceMotion ? "div" : BlurFade;
     const { watchlist } = useWatchlistStore();
     const { customLists, createList, deleteList, toggleItemInList, moveList, renameList } = useCustomListsStore();
 
@@ -134,8 +138,10 @@ const MyListPage = () => {
                 {showEmptyState && !compactView && (
                     <section className="my-list-empty-state" aria-labelledby="start-list-heading">
                         <div className="my-list-empty-folder" aria-hidden="true"><Plus size={24} /></div>
-                        <h2 id="start-list-heading">Start your first list</h2>
-                        <p>Save movies and shows for later, or keep your favorites together in a custom list.</p>
+                        <EmptyStateCopy {...(reduceMotion ? {} : { duration: 0.35, blur: "4px", offset: 4 })}>
+                            <h2 id="start-list-heading">Start your first list</h2>
+                            <p>Save movies and shows for later, or keep your favorites together in a custom list.</p>
+                        </EmptyStateCopy>
                         <button type="button" className="my-list-action" onClick={() => setListDialog({ action: "create" })}>
                             <Plus size={18} aria-hidden="true" /> New List
                         </button>

@@ -513,12 +513,29 @@
     background: rgba(255, 255, 255, 0.15);
 }
 
-.loading-text,
-.no-results {
+.loading-text {
     text-align: center;
     color: #64748b;
     font-size: 14px;
     padding: 30px 0;
+}
+
+.discover-empty-state {
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-5: 20px;
+    --space-8: 24px;
+    --space-12: 48px;
+    --border: var(--line);
+    --radius-panel: 12px;
+    --surface-muted: var(--panel-soft);
+    --foreground: var(--text);
+    --text-secondary: var(--muted);
+    --text-base: 15px;
+    --text-sm: 13px;
+    --leading-body: 1.45;
+    --duration-considered: 360ms;
+    --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (max-width: 640px) {

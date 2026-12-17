@@ -7,6 +7,8 @@ import MediaCard from "../../components/MediaCard";
 import CardCue from "../../components/CardCue";
 import ListModal from "../../components/ListModal";
 import TrailerModal from "../../components/TrailerModal";
+import { BlurFade } from "../../components/ui/blur-fade";
+import usePrefersReducedMotion from "../../hooks/usePrefersReducedMotion";
 import useTrailer from "../../hooks/useTrailer";
 import { formatMediaType, getMediaType, getRating, getTitle, getYear, getStatusLabel, getReleaseCountdownInfo, imageUrl, tmdbFetch, tmdbGetImages } from "../../utils/tmdb";
 import { addToHistory, getHistory, removeFromHistory } from "../../utils/history";
@@ -316,6 +318,8 @@ const MovieRow = ({ row, openDetails, openWatch, onRemoveHistory, onAddToList, o
 };
 
 const HomeScreen = () => {
+    const reduceMotion = usePrefersReducedMotion();
+    const HeroTitle = reduceMotion ? "div" : BlurFade;
     const [heroContent, setHeroContent] = useState(null);
     const [heroCandidates, setHeroCandidates] = useState([]);
     const [heroIndex, setHeroIndex] = useState(-1);
@@ -579,29 +583,34 @@ const HomeScreen = () => {
                         )
                     ))}
                     <div className="browse-hero-shade" />
-                    <div key={heroContent?.id + "-content"} className="browse-hero-content">
-                        {!logoError && heroContent?.title_logo ? (
-                            <div className="hero-logo-container">
-                                <img 
-                                    src={imageUrl(heroContent.title_logo, "w500")} 
-                                    alt={title} 
-                                    className="hero-title-logo"
-                                    onError={() => setLogoError(true)}
-                                />
+                    <div key={`${heroType}-${heroContent?.id}`} className="browse-hero-content">
+                        <HeroTitle
+                            className="browse-hero-heading"
+                            {...(reduceMotion ? {} : { duration: 0.35, blur: "4px", offset: 4 })}
+                        >
+                            {!logoError && heroContent?.title_logo ? (
+                                <div className="hero-logo-container">
+                                    <img
+                                        src={imageUrl(heroContent.title_logo, "w500")}
+                                        alt={title}
+                                        className="hero-title-logo"
+                                        onError={() => setLogoError(true)}
+                                    />
+                                </div>
+                            ) : (
+                                <h1>{title}</h1>
+                            )}
+                            <div className="browse-meta">
+                                {rating && (
+                                    <span className="rating"><Star size={15} fill="currentColor" /> {rating}</span>
+                                )}
+                                {releaseYear && <span>{releaseYear}</span>}
+                                <span>{formatMediaType(getMediaType(heroContent))}</span>
+                                {heroStatus && (
+                                    <span>{heroStatus.text}</span>
+                                )}
                             </div>
-                        ) : (
-                            <h1>{title}</h1>
-                        )}
-                        <div className="browse-meta">
-                            {rating && (
-                                <span className="rating"><Star size={15} fill="currentColor" /> {rating}</span>
-                            )}
-                            {releaseYear && <span>{releaseYear}</span>}
-                            <span>{formatMediaType(getMediaType(heroContent))}</span>
-                            {heroStatus && (
-                                <span>{heroStatus.text}</span>
-                            )}
-                        </div>
+                        </HeroTitle>
                         <p>{heroContent?.overview || "Movies, shows, trailers and more are ready to watch."}</p>
                         <div className="browse-actions">
                             {isHeroUpcoming ? (

@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import { useState, useCallback, useEffect, useId, useRef } from "react";
+import { useState, useCallback, useEffect, useId, useLayoutEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import ChevronLeft from "@wonder-design/icons-react/icons/chevron-left";
@@ -7,6 +7,8 @@ import ChevronRight from "@wonder-design/icons-react/icons/chevron-right";
 import useScrollArrows from "../hooks/useScrollArrows";
 import { fetchNetworkCatalogPage } from "../utils/networkCatalog";
 import MediaCard from "./MediaCard";
+import Skeleton from "./arc/skeleton/skeleton";
+import { ProgressiveBlur } from "./ui/progressive-blur";
 import "./networkBrowse.css";
 
 // Networks configuration with official TMDB provider logos
@@ -180,6 +182,36 @@ function useNetworkCatalog(network, type, genreId) {
     };
 }
 
+function NetworkLoadingPosters({ label }) {
+    const stripRef = useRef(null);
+    const [slotCount, setSlotCount] = useState(1);
+
+    useLayoutEffect(() => {
+        const strip = stripRef.current;
+        const firstCard = strip.firstElementChild;
+        const updateSlotCount = () => {
+            const cardWidth = firstCard.getBoundingClientRect().width;
+            if (!cardWidth) return;
+            const gap = Number.parseFloat(getComputedStyle(strip).columnGap) || 0;
+            setSlotCount(Math.max(1, Math.ceil(strip.clientWidth / (cardWidth + gap))));
+        };
+
+        updateSlotCount();
+        const observer = new ResizeObserver(updateSlotCount);
+        observer.observe(strip);
+        observer.observe(firstCard);
+        return () => observer.disconnect();
+    }, []);
+
+    return (
+        <div className="network-loading-posters" role="status" aria-label={`Loading ${label.toLowerCase()} titles`}>
+            <div ref={stripRef} className="browse-slider network-loading-poster-strip" aria-hidden="true">
+                {Array.from({ length: slotCount }, (_, slot) => <Skeleton key={slot} lines={1} variant="poster" />)}
+            </div>
+        </div>
+    );
+}
+
 function NetworkRow({ label, network, catalog, cardActions }) {
     const headingId = useId();
     const sliderId = useId();
@@ -224,7 +256,9 @@ function NetworkRow({ label, network, catalog, cardActions }) {
                 </div>
             )}
             {loading ? (
-                <p className="network-empty-message" role="status">Loading titles…</p>
+                items.length === 0 ? (
+                    <NetworkLoadingPosters label={label} />
+                ) : <p className="network-empty-message" role="status">Loading titles…</p>
             ) : hasError ? (
                 <div className="network-catalog-actions">
                     <p role="status">Could not load titles.</p>
@@ -380,31 +414,40 @@ const NetworkBrowse = (cardActions) => {
                         </button>
                     </div>
                 </div>
-                <div className="network-picker" id={pickerId} ref={pickerRef}>
-                    {NETWORKS.map((network) => {
-                        const isSelected = selectedNetwork === network;
-                        return (
-                            <button
-                                key={network.id}
-                                type="button"
-                                className={`network-item card-interaction ${isSelected ? "selected" : ""}`}
-                                style={{ "--network-accent": network.accent }}
-                                aria-pressed={isSelected}
-                                onClick={() => handleSelectNetwork(network)}
-                            >
-                                <div className={`network-icon-box card-artwork network-${network.id}`}>
-                                    <img
-                                        src={network.logo}
-                                        alt=""
-                                        className="network-logo-img"
-                                        loading="lazy"
-                                        draggable="false"
-                                    />
-                                </div>
-                                <span className="network-label">{network.name}</span>
-                            </button>
-                        );
-                    })}
+                <div className="network-picker-frame">
+                    <div className="network-picker" id={pickerId} ref={pickerRef}>
+                        {NETWORKS.map((network) => {
+                            const isSelected = selectedNetwork === network;
+                            return (
+                                <button
+                                    key={network.id}
+                                    type="button"
+                                    className={`network-item card-interaction ${isSelected ? "selected" : ""}`}
+                                    style={{ "--network-accent": network.accent }}
+                                    aria-pressed={isSelected}
+                                    onClick={() => handleSelectNetwork(network)}
+                                >
+                                    <div className={`network-icon-box card-artwork network-${network.id}`}>
+                                        <img
+                                            src={network.logo}
+                                            alt=""
+                                            className="network-logo-img"
+                                            loading="lazy"
+                                            draggable="false"
+                                        />
+                                    </div>
+                                    <span className="network-label">{network.name}</span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                    {pickerEdges.right && (
+                        <ProgressiveBlur
+                            className="network-picker-trailing-blur"
+                            height="100%"
+                            blurLevels={[0.35, 0.6, 0.9, 1.3, 1.8, 2.4, 3.2, 4.2]}
+                        />
+                    )}
                 </div>
             </div>
 

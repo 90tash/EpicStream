@@ -5,6 +5,7 @@ import Search from "@wonder-design/icons-react/icons/search";
 import { useEffect, useState, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
+import EmptyState from "../../../components/arc/empty-state/empty-state";
 import { formatMediaType, getMediaType, getRating, getTitle, getYear, imageUrl, tmdbFetch } from "../../../utils/tmdb";
 import "./search.css";
 
@@ -325,7 +326,13 @@ const SearchPage = () => {
                     {isLoading ? (
                         <p className="loading-text">Searching...</p>
                     ) : hasSearched && searchResults.length === 0 ? (
-                        <p className="no-results">No results found for "{searchTerm}".</p>
+                        <EmptyState
+                            className="discover-empty-state"
+                            label="No search results"
+                            icon={<Search size={24} aria-hidden="true" />}
+                            title={`No results found for “${searchTerm.trim()}”`}
+                            description="Try a shorter title or a different category."
+                        />
                     ) : (
                         searchResults.map((result) => {
                             const key = `${result.id}-${getMediaType(result)}`;
