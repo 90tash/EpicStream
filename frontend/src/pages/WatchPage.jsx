@@ -100,7 +100,7 @@ const WatchPage = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const navigate = useNavigate();
     const location = useLocation();
-    const adsTipId = useId();
+    const adsLegendId = useId();
 
     const mediaType = type === "tv" ? "tv" : "movie";
     const season = getPositiveInt(searchParams.get("season"), 1);
@@ -1052,7 +1052,7 @@ const WatchPage = () => {
                                         key={provider.id}
                                         type="button"
                                         className={`watch-provider-option ${selectedProvider === provider.id ? "active" : ""}`}
-                                        aria-describedby={provider.ads ? adsTipId : undefined}
+                                        aria-describedby={provider.ads ? adsLegendId : undefined}
                                         onClick={() => {
                                             setSelectedProvider(provider.id);
                                             setIsProviderMenuOpen(false);
@@ -1079,9 +1079,10 @@ const WatchPage = () => {
                             >
                                 <ServerChevronDown size={16} aria-hidden="true" />
                             </button>
-                            <div id={adsTipId} role="tooltip" className="server-ads-tip">
-                                This server may show ads or pop-ups. Try Brave or an ad blocker to reduce them.
-                            </div>
+                            <p id={adsLegendId} className="server-ads-legend">
+                                <WarningIcon size={16} weight="fill" className="server-ads-icon" role="img" aria-label="Warning icon" />
+                                <span>marks servers that may show ads or pop-ups. Try Brave or an ad blocker.</span>
+                            </p>
                         </div>
                     )}
                 </div>
