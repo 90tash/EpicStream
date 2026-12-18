@@ -31,6 +31,9 @@ import CardCue from "../components/CardCue";
 // import { isAnime, fetchAnilistAnimeList, findBestAnilistMatch } from "../utils/anilist";
 import "./watchPage.css";
 
+const GOKU_CLOSE_TIP_KEY = "epicstream:goku-close-tip-seen";
+const MOBILE_WATCH_LAYOUT = "(max-width: 768px), (hover: none) and (pointer: coarse)";
+
 const RESUMABLE_PLAYER_ORIGINS = new Map([
     ["vidgold", VIDGOLD_ORIGIN],
     ["vidqueen", VIDQUEEN_ORIGIN],
@@ -101,6 +104,7 @@ const WatchPage = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const adsLegendId = useId();
+    const gokuCloseTipId = useId();
 
     const mediaType = type === "tv" ? "tv" : "movie";
     const season = getPositiveInt(searchParams.get("season"), 1);
@@ -222,6 +226,38 @@ const WatchPage = () => {
     // Control bar visibility (fade out on inactivity)
     const [showOverlays, setShowOverlays] = useState(true);
     const overlayTimeoutRef = useRef(null);
+    const [showGokuCloseTip, setShowGokuCloseTip] = useState(false);
+    const gokuCloseTipSeen = useRef(false);
+    const gokuCloseTipVisible = showGokuCloseTip && selectedProvider === "viduki_multi" && !isProviderMenuOpen && !isSidebarOpen;
+
+    useEffect(() => {
+        if (selectedProvider !== "viduki_multi") {
+            setShowGokuCloseTip(false);
+            return;
+        }
+        if (isProviderMenuOpen || isSidebarOpen) return;
+
+        const mobileLayout = window.matchMedia(MOBILE_WATCH_LAYOUT);
+        const updateTip = () => {
+            if (!mobileLayout.matches) {
+                setShowGokuCloseTip(false);
+                return;
+            }
+            if (gokuCloseTipSeen.current) return;
+            gokuCloseTipSeen.current = true;
+            try {
+                if (localStorage.getItem(GOKU_CLOSE_TIP_KEY)) return;
+                localStorage.setItem(GOKU_CLOSE_TIP_KEY, "true");
+            } catch {
+                // Keep the in-memory flag when browser storage is unavailable.
+            }
+            setShowGokuCloseTip(true);
+        };
+
+        updateTip();
+        mobileLayout.addEventListener("change", updateTip);
+        return () => mobileLayout.removeEventListener("change", updateTip);
+    }, [selectedProvider, isProviderMenuOpen, isSidebarOpen]);
 
     const resetOverlayTimeout = () => {
         setShowOverlays(true);
@@ -1000,10 +1036,21 @@ const WatchPage = () => {
                     }
                 }}
                 aria-label="Close player"
-                className={`watch-close-btn${showOverlays ? " visible" : ""}${selectedProvider === "viduki_multi" ? " watch-close-btn--middle-left" : ""}`}
+                aria-describedby={gokuCloseTipVisible ? gokuCloseTipId : undefined}
+                className={`watch-close-btn${showOverlays || gokuCloseTipVisible ? " visible" : ""}${selectedProvider === "viduki_multi" ? " watch-close-btn--middle-left" : ""}`}
             >
                 <Close aria-hidden="true" size={24} />
             </button>
+
+            {gokuCloseTipVisible && (
+                <div className="watch-close-tip">
+                    <p id={gokuCloseTipId}>Tap × to leave the player. It’s on the left to keep Goku’s fullscreen button clear in the top-left corner.</p>
+                    <button type="button" onClick={() => {
+                        setShowGokuCloseTip(false);
+                        resetOverlayTimeout();
+                    }}>Got it</button>
+                </div>
+            )}
 
             {/* Floating Top-Center Controls (Server Selector & Aspect Ratio Toggle) */}
             <div className={`watch-controls-top ${showOverlays ? "visible" : ""}`}>
@@ -1080,8 +1127,8 @@ const WatchPage = () => {
                                 <ServerChevronDown size={16} aria-hidden="true" />
                             </button>
                             <p id={adsLegendId} className="server-ads-legend">
-                                <WarningIcon size={16} weight="fill" className="server-ads-icon" role="img" aria-label="Warning icon" />
-                                <span>marks servers that may show ads or pop-ups. Try Brave or an ad blocker.</span>
+                                <WarningIcon size={16} weight="fill" className="server-ads-icon" aria-hidden="true" />
+                                <span>marked servers may show ads or pop-ups. Try Brave or an ad blocker.</span>
                             </p>
                         </div>
                     )}

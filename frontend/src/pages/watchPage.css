@@ -1925,11 +1925,59 @@
     color: var(--accent);
 }
 
+.watch-close-tip {
+    display: none;
+}
+
 @media (max-width: 768px), (hover: none) and (pointer: coarse) {
     .watch-close-btn.watch-close-btn--middle-left {
         top: 50%;
         left: max(12px, env(safe-area-inset-left));
         transform: translateY(-50%);
+    }
+
+    .watch-close-tip {
+        --tip-inset: calc(max(12px, env(safe-area-inset-left)) + 56px);
+        display: block;
+        position: absolute;
+        top: 50%;
+        left: var(--tip-inset);
+        z-index: 10001;
+        width: min(252px, calc(100% - var(--tip-inset) - max(12px, env(safe-area-inset-right))));
+        transform: translateY(-50%);
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--panel);
+        box-shadow: 0 8px 24px rgb(0 0 0 / 50%);
+        color: var(--text);
+        font-size: 13px;
+        line-height: 1.45;
+    }
+
+    .watch-close-tip::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 0;
+        width: 10px;
+        height: 10px;
+        transform: translate(-55%, -50%) rotate(45deg);
+        background: inherit;
+        border-bottom: 1px solid var(--line);
+        border-left: 1px solid var(--line);
+    }
+
+    .watch-close-tip button {
+        min-height: 36px;
+        margin-top: 8px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 8px;
+        background: rgb(255 255 255 / 10%);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
     }
 }
 
@@ -2811,6 +2859,13 @@
     color: rgba(255, 255, 255, 0.8);
     font-size: 12px;
     line-height: 1.4;
+}
+
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+    .server-ads-legend {
+        flex-direction: column;
+        gap: 4px;
+    }
 }
 
 /* =========================================================================
