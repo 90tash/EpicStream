@@ -1,3 +1,5 @@
+import toast from "react-hot-toast";
+
 const HISTORY_KEY = "epicstream_watch_history";
 const WATCHED_EPISODES_KEY = "epicstream_watched_episodes";
 const MAX_HISTORY = 20;
@@ -147,8 +149,17 @@ export const removeFromHistory = (id) => {
     try {
         const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
         const newHistory = history.filter(h => h.id !== id);
+        if (newHistory.length === history.length) return false;
         localStorage.setItem(HISTORY_KEY, JSON.stringify(newHistory));
+        return true;
     } catch (e) {
         console.error("Error removing from watch history:", e);
+        return false;
     }
+};
+
+export const removeFromCurrentlyWatching = (id) => {
+    const removed = removeFromHistory(id);
+    if (removed) toast.success("Removed from Currently Watching");
+    return removed;
 };

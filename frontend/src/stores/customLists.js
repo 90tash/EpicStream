@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import toast from "react-hot-toast";
 import { useWatchlistStore } from "./watchlist";
 
 const CUSTOM_LISTS_KEY = "epicstream_custom_lists";
@@ -15,15 +16,31 @@ const getCustomLists = () => {
 const saveCustomLists = (lists) => {
     try {
         localStorage.setItem(CUSTOM_LISTS_KEY, JSON.stringify(lists));
+        return true;
     } catch (e) {
         console.error("Error saving custom lists:", e);
+        return false;
     }
 };
+
+const listItem = (item, type) => ({
+    id: Number(item.id),
+    title: item.title || item.name,
+    poster_path: item.poster_path,
+    backdrop_path: item.backdrop_path,
+    vote_average: item.vote_average,
+    release_date: item.release_date,
+    first_air_date: item.first_air_date,
+    type,
+    timestamp: Date.now()
+});
+
+const writeError = "Could not save your list changes.";
 
 export const useCustomListsStore = create((set, get) => ({
     customLists: getCustomLists(),
 
-    createList: (name) => {
+    createList: (name, { item, type } = {}) => {
         const currentLists = get().customLists;
         // Maximum of 15 lists total (14 custom lists + 1 default watchlist)
         if (currentLists.length >= 14) {
@@ -48,20 +65,25 @@ export const useCustomListsStore = create((set, get) => ({
         const newList = {
             id: "list_" + Date.now() + "_" + Math.random().toString(36).substr(2, 9),
             name: trimmed,
-            items: []
+            items: item ? [listItem(item, type)] : []
         };
 
         const updated = [...currentLists, newList];
-        saveCustomLists(updated);
+        if (!saveCustomLists(updated)) return { success: false, error: writeError };
         set({ customLists: updated });
+        toast.success(item ? `Created “${trimmed}” and added the title` : `Created “${trimmed}”`);
         return { success: true, list: newList };
     },
 
     deleteList: (id) => {
         const currentLists = get().customLists;
+        const list = currentLists.find((entry) => entry.id === id);
+        if (!list) return { success: false, error: "This list no longer exists." };
         const updated = currentLists.filter(l => l.id !== id);
-        saveCustomLists(updated);
+        if (!saveCustomLists(updated)) return { success: false, error: writeError };
         set({ customLists: updated });
+        toast.success(`Deleted “${list.name}”`);
+        return { success: true };
     },
 
     moveList: (id, direction) => {
@@ -75,8 +97,12 @@ export const useCustomListsStore = create((set, get) => ({
         const [movedList] = updated.splice(index, 1);
         updated.splice(targetIndex, 0, movedList);
         
-        saveCustomLists(updated);
+        if (!saveCustomLists(updated)) {
+            toast.error(writeError);
+            return;
+        }
         set({ customLists: updated });
+        toast.success("List order updated", { id: "list-order" });
     },
 
     renameList: (id, newName) => {
@@ -89,6 +115,9 @@ export const useCustomListsStore = create((set, get) => ({
         }
 
         const currentLists = get().customLists;
+        const list = currentLists.find((entry) => entry.id === id);
+        if (!list) return { success: false, error: "This list no longer exists." };
+        if (list.name === trimmed) return { success: true };
         const nameExists = currentLists.some(
             (l) => l.id !== id && (l.name.toLowerCase() === trimmed.toLowerCase() || trimmed.toLowerCase() === "my watchlist")
         );
@@ -97,8 +126,9 @@ export const useCustomListsStore = create((set, get) => ({
         }
 
         const updated = currentLists.map(l => l.id === id ? { ...l, name: trimmed } : l);
-        saveCustomLists(updated);
+        if (!saveCustomLists(updated)) return { success: false, error: writeError };
         set({ customLists: updated });
+        toast.success(`Renamed list to “${trimmed}”`);
         return { success: true };
     },
 
@@ -116,28 +146,18 @@ export const useCustomListsStore = create((set, get) => ({
         const itemId = Number(item.id);
         const exists = list.items.some(i => i.id === itemId);
 
-        let updatedItems;
-        if (exists) {
-            updatedItems = list.items.filter(i => i.id !== itemId);
-        } else {
-            const newItem = {
-                id: itemId,
-                title: item.title || item.name,
-                poster_path: item.poster_path,
-                backdrop_path: item.backdrop_path,
-                vote_average: item.vote_average,
-                release_date: item.release_date,
-                first_air_date: item.first_air_date,
-                type,
-                timestamp: Date.now()
-            };
-            updatedItems = [newItem, ...list.items];
-        }
+        const updatedItems = exists
+            ? list.items.filter(i => i.id !== itemId)
+            : [listItem(item, type), ...list.items];
 
         const updatedLists = [...currentLists];
         updatedLists[listIndex] = { ...list, items: updatedItems };
-        saveCustomLists(updatedLists);
+        if (!saveCustomLists(updatedLists)) {
+            toast.error(writeError);
+            return;
+        }
         set({ customLists: updatedLists });
+        toast.success(exists ? `Removed from “${list.name}”` : `Added to “${list.name}”`);
     },
 
     isItemInList: (listId, itemId) => {

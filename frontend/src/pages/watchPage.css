@@ -1971,11 +1971,6 @@
     will-change: transform;
 }
 
-.watch-provider-btn:hover {
-    border-color: rgba(255, 255, 255, 0.35);
-    color: var(--accent);
-}
-
 .watch-provider-btn:active {
     transform: scale(0.95) !important;
     transition-duration: 0.1s;
@@ -2793,8 +2788,7 @@
     flex-shrink: 0;
     width: 16px;
     height: 16px;
-    background-color: rgba(255, 255, 255, 0.72);
-    mask: url("../assets/wonder-warning-filled.svg") center / contain no-repeat;
+    color: rgba(255, 255, 255, 0.72);
 }
 
 .server-ads-tip {

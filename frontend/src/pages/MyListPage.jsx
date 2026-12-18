@@ -1,18 +1,17 @@
 import { useEffect, useState } from "react";
 import { ChevronDown, ChevronUp, List } from "lucide-react";
-import Check from "@wonder-design/icons-react/icons/check";
-import Close from "@wonder-design/icons-react/icons/close";
-import Pencil from "@wonder-design/icons-react/icons/pencil";
-import Plus from "@wonder-design/icons-react/icons/plus";
-import Trash from "@wonder-design/icons-react/icons/trash";
+import { CheckIcon as Check } from "@phosphor-icons/react/dist/csr/Check";
+import { XIcon as Close } from "@phosphor-icons/react/dist/csr/X";
+import { PencilSimpleIcon as Pencil } from "@phosphor-icons/react/dist/csr/PencilSimple";
+import { PlusIcon as Plus } from "@phosphor-icons/react/dist/csr/Plus";
+import { TrashIcon as Trash } from "@phosphor-icons/react/dist/csr/Trash";
 import { useNavigate } from "react-router-dom";
 import { useWatchlistStore } from "../stores/watchlist";
 import { useCustomListsStore } from "../stores/customLists";
 import { imageUrl } from "../utils/tmdb";
-import { getHistory, removeFromHistory } from "../utils/history";
+import { getHistory, removeFromCurrentlyWatching } from "../utils/history";
 import CardCue from "../components/CardCue";
 import ListActionDialog from "../components/ListActionDialog";
-import CompactListsTable from "../components/CompactListsTable";
 import { BlurFade } from "../components/ui/blur-fade";
 import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
 import "./myList.css";
@@ -42,7 +41,6 @@ const MyListPage = () => {
     const { watchlist } = useWatchlistStore();
     const { customLists, createList, deleteList, toggleItemInList, moveList, renameList } = useCustomListsStore();
 
-    const [compactView, setCompactView] = useState(false);
     const [listDialog, setListDialog] = useState(null);
     const [expandedListId, setExpandedListId] = useState(null);
     const [isEditingList, setIsEditingList] = useState(false);
@@ -69,8 +67,9 @@ const MyListPage = () => {
     const submitListAction = (name) => {
         if (listDialog.action === "create") return createList(name);
         if (listDialog.action === "rename") return renameList(listDialog.list.id, name);
-        deleteList(listDialog.list.id);
-        if (expandedListId === listDialog.list.id) setExpandedListId(null);
+        const result = deleteList(listDialog.list.id);
+        if (result.success && expandedListId === listDialog.list.id) setExpandedListId(null);
+        return result;
     };
 
     // Combine default watchlist and custom lists
@@ -101,28 +100,16 @@ const MyListPage = () => {
                         <h1>My Lists</h1>
                         <p>{totalListsCount} / 16 lists</p>
                     </header>
-                    {(!showEmptyState || compactView) && <div className="topbar-actions">
+                    {!showEmptyState && <div className="topbar-actions">
                         <button 
                             className={`my-list-action edit-lists-btn ${isReordering ? 'active' : ''}`}
                             onClick={() => {
-                                setCompactView(false);
                                 setExpandedListId(null);
                                 setIsReordering(!isReordering);
                             }}
                             title={isReordering ? "Done reordering" : "Reorder lists"}
                         >
-                            {isReordering ? <Check size={18} /> : <Pencil size={18} />}
-                        </button>
-                        <button
-                            type="button"
-                            className={`my-list-action${compactView ? " active" : ""}`}
-                            aria-pressed={compactView}
-                            onClick={() => {
-                                setIsReordering(false);
-                                setCompactView(!compactView);
-                            }}
-                        >
-                            <List size={18} aria-hidden="true" /> Compact
+                            {isReordering ? <Check aria-hidden="true" size={18} /> : <Pencil aria-hidden="true" size={18} />}
                         </button>
                         <button
                             type="button"
@@ -135,9 +122,9 @@ const MyListPage = () => {
                     </div>}
                 </div>
 
-                {showEmptyState && !compactView && (
+                {showEmptyState && (
                     <section className="my-list-empty-state" aria-labelledby="start-list-heading">
-                        <div className="my-list-empty-folder" aria-hidden="true"><Plus size={24} /></div>
+                        <div className="my-list-empty-folder" aria-hidden="true"><Plus aria-hidden="true" size={24} /></div>
                         <EmptyStateCopy {...(reduceMotion ? {} : { duration: 0.35, blur: "4px", offset: 4 })}>
                             <h2 id="start-list-heading">Start your first list</h2>
                             <p>Save movies and shows for later, or keep your favorites together in a custom list.</p>
@@ -160,19 +147,7 @@ const MyListPage = () => {
                     />
                 )}
 
-                {compactView && (
-                    <CompactListsTable
-                        lists={allLists}
-                        onOpen={(id) => {
-                            setExpandedListId(id);
-                            setCompactView(false);
-                        }}
-                        onRename={(list) => setListDialog({ action: "rename", list })}
-                        onDelete={(list) => setListDialog({ action: "delete", list })}
-                    />
-                )}
-
-                <div className="lists-vertical-list" hidden={compactView}>
+                <div className="lists-vertical-list">
                     {allLists.map((list) => {
                         const isExpanded = expandedListId === list.id;
 
@@ -201,7 +176,7 @@ const MyListPage = () => {
                                                     }}
                                                     title="Rename List"
                                                 >
-                                                    <Pencil size={13} />
+                                                    <Pencil aria-hidden="true" size={13} />
                                                 </button>
                                             )}
                                         </div>
@@ -243,7 +218,7 @@ const MyListPage = () => {
                                                         }}
                                                         title={isEditingList ? "Done editing" : "Edit list items"}
                                                     >
-                                                        {isEditingList ? <Check size={16} /> : <Pencil size={16} />}
+                                                        {isEditingList ? <Check aria-hidden="true" size={16} /> : <Pencil aria-hidden="true" size={16} />}
                                                     </button>
                                                 )}
                                                 {!list.isDefault && (
@@ -255,7 +230,7 @@ const MyListPage = () => {
                                                         }}
                                                         title="Delete entire list"
                                                     >
-                                                        <Trash size={16} />
+                                                        <Trash aria-hidden="true" size={16} />
                                                     </button>
                                                 )}
                                             </div>
@@ -287,8 +262,9 @@ const MyListPage = () => {
                                                         onClick={() => {
                                                             if (isEditingList) {
                                                                 if (list.id === "currently_watching") {
-                                                                    removeFromHistory(item.id);
-                                                                    setCurrentlyWatching(getHistory());
+                                                                    if (removeFromCurrentlyWatching(item.id)) {
+                                                                        setCurrentlyWatching(getHistory());
+                                                                    }
                                                                 } else {
                                                                     toggleItemInList(list.id, item, item.type);
                                                                 }
@@ -305,7 +281,7 @@ const MyListPage = () => {
                                                             />
                                                             {isEditingList ? (
                                                                 <span className="remove-item-badge" aria-hidden="true">
-                                                                    <Close size={14} />
+                                                                    <Close aria-hidden="true" size={14} />
                                                                 </span>
                                                             ) : <CardCue />}
                                                         </span>

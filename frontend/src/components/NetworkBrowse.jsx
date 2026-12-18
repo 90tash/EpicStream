@@ -1,14 +1,14 @@
 /* eslint-disable react/prop-types */
 import { useState, useCallback, useEffect, useId, useLayoutEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
+import toast from "react-hot-toast";
 import { ChevronDown } from "lucide-react";
-import ChevronLeft from "@wonder-design/icons-react/icons/chevron-left";
-import ChevronRight from "@wonder-design/icons-react/icons/chevron-right";
+import { CaretLeftIcon as ChevronLeft } from "@phosphor-icons/react/dist/csr/CaretLeft";
+import { CaretRightIcon as ChevronRight } from "@phosphor-icons/react/dist/csr/CaretRight";
 import useScrollArrows from "../hooks/useScrollArrows";
 import { fetchNetworkCatalogPage } from "../utils/networkCatalog";
 import MediaCard from "./MediaCard";
 import Skeleton from "./arc/skeleton/skeleton";
-import { ProgressiveBlur } from "./ui/progressive-blur";
 import "./networkBrowse.css";
 
 // Networks configuration with official TMDB provider logos
@@ -250,7 +250,8 @@ function NetworkRow({ label, network, catalog, cardActions }) {
             </div>
             {items.length > 0 && (
                 <div className="slider-wrapper network-slider-wrapper">
-                    <div id={sliderId} className="browse-slider network-results" ref={sliderRef} tabIndex={0} aria-labelledby={headingId}>
+                    <div id={sliderId} className="browse-slider network-results" ref={sliderRef} tabIndex={0} aria-labelledby={headingId}
+                        data-scroll-left={edges.left || undefined} data-scroll-right={edges.right || undefined}>
                         {items.map((item) => <MediaCard key={`${item.media_type}/${item.id}`} item={item} {...cardActions} />)}
                     </div>
                 </div>
@@ -392,10 +393,12 @@ const NetworkBrowse = (cardActions) => {
     };
 
     const handleSelectGenre = (value) => {
+        if (value === selectedGenre) return;
         const next = new URLSearchParams(params);
         if (value) next.set("genre", value);
         else next.delete("genre");
         setParams(next, { preventScrollReset: true });
+        toast.success(value ? `Genre: ${value}` : "Showing all genres", { id: "network-genre" });
     };
 
     return (
@@ -414,40 +417,33 @@ const NetworkBrowse = (cardActions) => {
                         </button>
                     </div>
                 </div>
-                <div className="network-picker-frame">
-                    <div className="network-picker" id={pickerId} ref={pickerRef}>
-                        {NETWORKS.map((network) => {
-                            const isSelected = selectedNetwork === network;
-                            return (
-                                <button
-                                    key={network.id}
-                                    type="button"
-                                    className={`network-item card-interaction ${isSelected ? "selected" : ""}`}
-                                    style={{ "--network-accent": network.accent }}
-                                    aria-pressed={isSelected}
-                                    onClick={() => handleSelectNetwork(network)}
-                                >
-                                    <div className={`network-icon-box card-artwork network-${network.id}`}>
-                                        <img
-                                            src={network.logo}
-                                            alt=""
-                                            className="network-logo-img"
-                                            loading="lazy"
-                                            draggable="false"
-                                        />
-                                    </div>
-                                    <span className="network-label">{network.name}</span>
-                                </button>
-                            );
-                        })}
-                    </div>
-                    {pickerEdges.right && (
-                        <ProgressiveBlur
-                            className="network-picker-trailing-blur"
-                            height="100%"
-                            blurLevels={[0.35, 0.6, 0.9, 1.3, 1.8, 2.4, 3.2, 4.2]}
-                        />
-                    )}
+                <div className="network-picker" id={pickerId} ref={pickerRef}
+                    data-scroll-left={pickerEdges.left || undefined}
+                    data-scroll-right={pickerEdges.right || undefined}>
+                    {NETWORKS.map((network) => {
+                        const isSelected = selectedNetwork === network;
+                        return (
+                            <button
+                                key={network.id}
+                                type="button"
+                                className={`network-item card-interaction ${isSelected ? "selected" : ""}`}
+                                style={{ "--network-accent": network.accent }}
+                                aria-pressed={isSelected}
+                                onClick={() => handleSelectNetwork(network)}
+                            >
+                                <div className={`network-icon-box card-artwork network-${network.id}`}>
+                                    <img
+                                        src={network.logo}
+                                        alt=""
+                                        className="network-logo-img"
+                                        loading="lazy"
+                                        draggable="false"
+                                    />
+                                </div>
+                                <span className="network-label">{network.name}</span>
+                            </button>
+                        );
+                    })}
                 </div>
             </div>
 

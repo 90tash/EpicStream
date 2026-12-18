@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import Close from "@wonder-design/icons-react/icons/close";
+import { XIcon as Close } from "@phosphor-icons/react/dist/csr/X";
 
 export default function TrailerModal({ trailer, onClose }) {
     if (!trailer) return null;
@@ -14,13 +14,14 @@ export default function TrailerModal({ trailer, onClose }) {
         >
             <div className="trailer-modal-container" onClick={(e) => e.stopPropagation()}>
                 <div className="trailer-modal-header">
+                    <span className="trailer-modal-title">{trailer.name || "Trailer"}</span>
                     <button
                         type="button"
                         className="trailer-modal-close-btn"
                         onClick={onClose}
                         aria-label="Close trailer modal"
                     >
-                        <Close size={20} />
+                        <Close aria-hidden="true" size={20} />
                     </button>
                 </div>
                 <div className="trailer-modal-content">

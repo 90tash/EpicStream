@@ -16,30 +16,7 @@
     gap: 12px 8px;
 }
 
-.network-picker-frame {
-    position: relative;
-}
-
-.network-picker-trailing-blur {
-    display: none;
-}
-
 @media (max-width: 640px) {
-    .network-picker-trailing-blur {
-        --progressive-blur-direction: to right;
-        display: block;
-        position: absolute;
-        inset: 0 0 0 auto;
-        width: 24px;
-        z-index: 3;
-        pointer-events: none;
-    }
-
-    .network-picker-trailing-blur > div {
-        position: absolute;
-        inset: 0;
-    }
-
     .network-picker-heading {
         display: flex;
         align-items: center;
@@ -226,7 +203,6 @@
 .network-slider-wrapper .browse-slider,
 .browse-slider.network-loading-poster-strip {
     padding-right: 0;
-    mask-image: none;
 }
 
 .network-catalog > .network-empty-message,

@@ -1,11 +1,11 @@
 /* eslint-disable react/prop-types */
 import { ArrowUpRight } from "lucide-react";
-import Play from "@wonder-design/icons-react/icons/play";
+import { PlayIcon as Play } from "@phosphor-icons/react/dist/csr/Play";
 
 export default function CardCue({ action = "open", size = 32 }) {
     return (
         <span className="card-cue" aria-hidden="true">
-            {action === "play" ? <Play size={size} /> : <ArrowUpRight size={size} />}
+            {action === "play" ? <Play aria-hidden="true" size={size} /> : <ArrowUpRight size={size} />}
         </span>
     );
 }

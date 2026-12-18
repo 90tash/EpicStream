@@ -33,6 +33,7 @@ export const addToWatchlist = (item, type) => {
         
         const newList = [watchlistItem, ...list];
         localStorage.setItem(WATCHLIST_KEY, JSON.stringify(newList));
+        return newList;
     } catch (e) {
         console.error("Error saving to watchlist:", e);
     }
@@ -43,6 +44,7 @@ export const removeFromWatchlist = (id) => {
         const list = getWatchlist();
         const newList = list.filter(h => h.id !== Number(id));
         localStorage.setItem(WATCHLIST_KEY, JSON.stringify(newList));
+        return newList;
     } catch (e) {
         console.error("Error removing from watchlist:", e);
     }

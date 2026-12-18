@@ -2,12 +2,13 @@
 import { useState, useEffect, useId, useMemo, useRef } from "react";
 import { useParams, useSearchParams, useNavigate, useLocation } from "react-router-dom";
 import { ChevronLeft, ChevronDown, Star } from "lucide-react";
-import WonderChevronDown from "@wonder-design/icons-react/icons/chevron-down";
-import Close from "@wonder-design/icons-react/icons/close";
-import ChevronUp from "@wonder-design/icons-react/icons/chevron-up";
-import Grid from "@wonder-design/icons-react/icons/grid";
-import List from "@wonder-design/icons-react/icons/list";
-import Search from "@wonder-design/icons-react/icons/search";
+import { CaretDownIcon as ServerChevronDown } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { XIcon as Close } from "@phosphor-icons/react/dist/csr/X";
+import { CaretUpIcon as ChevronUp } from "@phosphor-icons/react/dist/csr/CaretUp";
+import { SquaresFourIcon as Grid } from "@phosphor-icons/react/dist/csr/SquaresFour";
+import { ListBulletsIcon as List } from "@phosphor-icons/react/dist/csr/ListBullets";
+import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
+import { WarningIcon } from "@phosphor-icons/react/dist/csr/Warning";
 import toast from "react-hot-toast";
 import {
     getPlayerUrl,
@@ -1001,7 +1002,7 @@ const WatchPage = () => {
                 aria-label="Close player"
                 className={`watch-close-btn ${showOverlays ? "visible" : ""}`}
             >
-                <Close size={24} />
+                <Close aria-hidden="true" size={24} />
             </button>
 
             {/* Floating Top-Center Controls (Server Selector & Aspect Ratio Toggle) */}
@@ -1009,14 +1010,14 @@ const WatchPage = () => {
                 <div className="watch-provider-floating" ref={providerMenuRef}>
                     <button
                         type="button"
-                        className="watch-provider-btn"
+                        className="watch-provider-btn glass-secondary"
                         onClick={() => {
                             setIsProviderMenuOpen(prev => !prev);
                         }}
                         aria-expanded={isProviderMenuOpen}
                     >
                         <span>Server: {getProviderLabel(selectedProvider)}</span>
-                        <WonderChevronDown
+                        <ServerChevronDown
                             size={16}
                             aria-hidden="true"
                             style={{
@@ -1060,7 +1061,7 @@ const WatchPage = () => {
                                         <div className="watch-provider-name-wrapper">
                                             <span>{provider.name}</span>
                                             {provider.ads && (
-                                                <span className="server-ads-icon" aria-hidden="true" />
+                                                <WarningIcon size={16} weight="fill" className="server-ads-icon" aria-hidden="true" />
                                             )}
                                         </div>
                                         {provider.rec && <Star size={13} fill="var(--accent)" color="var(--accent)" className="server-rec-star" />}
@@ -1076,7 +1077,7 @@ const WatchPage = () => {
                                 }}
                                 aria-label="Scroll down"
                             >
-                                <WonderChevronDown size={16} aria-hidden="true" />
+                                <ServerChevronDown size={16} aria-hidden="true" />
                             </button>
                             <div id={adsTipId} role="tooltip" className="server-ads-tip">
                                 This server may show ads or pop-ups. Try Brave or an ad blocker to reduce them.

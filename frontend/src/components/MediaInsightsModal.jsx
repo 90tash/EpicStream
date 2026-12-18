@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
-import Close from "@wonder-design/icons-react/icons/close";
-import ChevronLeft from "@wonder-design/icons-react/icons/chevron-left";
-import ChevronRight from "@wonder-design/icons-react/icons/chevron-right";
+import { XIcon as Close } from "@phosphor-icons/react/dist/csr/X";
+import { CaretLeftIcon as ChevronLeft } from "@phosphor-icons/react/dist/csr/CaretLeft";
+import { CaretRightIcon as ChevronRight } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { getSpecificCategoryAwards } from "../utils/awardsService";
 import "./MediaInsightsModal.css";
 
@@ -628,7 +628,7 @@ const MediaInsightsModal = ({ isOpen, onClose, type = "movie", media = {}, omdbD
                         onClick={onClose} 
                         aria-label="Close"
                     >
-                        <Close size={20} />
+                        <Close aria-hidden="true" size={20} />
                     </button>
                 </div>
 
@@ -805,7 +805,7 @@ const MediaInsightsModal = ({ isOpen, onClose, type = "movie", media = {}, omdbD
                                         disabled={!canScrollAwardsLeft}
                                         aria-label="Scroll left"
                                     >
-                                        <ChevronLeft size={16} />
+                                        <ChevronLeft aria-hidden="true" size={16} />
                                     </button>
                                 )}
 
@@ -813,6 +813,8 @@ const MediaInsightsModal = ({ isOpen, onClose, type = "movie", media = {}, omdbD
                                     className={`awards-showcase-container ${showAwardsArrows ? "has-scroll" : ""}`}
                                     ref={awardsScrollRef}
                                     onScroll={checkAwardsScroll}
+                                    data-scroll-left={canScrollAwardsLeft || undefined}
+                                    data-scroll-right={canScrollAwardsRight || undefined}
                                 >
                                     {allMedallions.map((item, idx) => (
                                         <AwardBadge 
@@ -833,7 +835,7 @@ const MediaInsightsModal = ({ isOpen, onClose, type = "movie", media = {}, omdbD
                                         disabled={!canScrollAwardsRight}
                                         aria-label="Scroll right"
                                     >
-                                        <ChevronRight size={16} />
+                                        <ChevronRight aria-hidden="true" size={16} />
                                     </button>
                                 )}
                             </div>

@@ -1,12 +1,12 @@
 import { useLocation, useParams, useNavigate, Link } from "react-router-dom";
 import { useEffect, useState, useRef, Fragment } from "react";
 import { Star, ChevronDown, LayoutGrid, Plus, Check, Bookmark, Heart, ArrowUpRight, Clock } from "lucide-react";
-import ChevronLeft from "@wonder-design/icons-react/icons/chevron-left";
-import ChevronRight from "@wonder-design/icons-react/icons/chevron-right";
-import Close from "@wonder-design/icons-react/icons/close";
-import Eye from "@wonder-design/icons-react/icons/eye";
-import Info from "@wonder-design/icons-react/icons/info-circle";
-import Play from "@wonder-design/icons-react/icons/play";
+import { CaretLeftIcon as ChevronLeft } from "@phosphor-icons/react/dist/csr/CaretLeft";
+import { CaretRightIcon as ChevronRight } from "@phosphor-icons/react/dist/csr/CaretRight";
+import { XIcon as Close } from "@phosphor-icons/react/dist/csr/X";
+import { EyeIcon as Eye } from "@phosphor-icons/react/dist/csr/Eye";
+import { InfoIcon as Info } from "@phosphor-icons/react/dist/csr/Info";
+import { PlayIcon as Play } from "@phosphor-icons/react/dist/csr/Play";
 import "./movieTvDetails.css";
 import toast from "react-hot-toast";
 import ListModal from "../components/ListModal";
@@ -372,14 +372,7 @@ const TvDetails = () => {
         .filter(network => Boolean(network.logo_path))
         .slice(0, 4);
 
-    const handleCreateList = (name) => {
-        const result = createList(name);
-        if (result.success) {
-            toast.success(`List "${result.list.name}" created!`);
-            toggleItemInList(result.list.id, tv, "tv");
-        }
-        return result;
-    };
+    const handleCreateList = (name) => createList(name, { item: tv, type: "tv" });
 
     // Filter for the dropdown
     const seasonsList = tv.seasons?.filter(s => s.season_number > 0) || [];
@@ -469,7 +462,7 @@ const TvDetails = () => {
                                     title="Watch Trailer"
                                     aria-label="Watch Trailer"
                                 >
-                                    <Play size={20} />
+                                    <Play aria-hidden="true" size={20} />
                                     <span>Watch Trailer</span>
                                 </button>
                             ) : (
@@ -496,18 +489,18 @@ const TvDetails = () => {
 
                             {!isUpcoming && (
                                 <button 
-                                    className={`details-action-btn watched-btn ${isWatched ? 'active' : ''}`}
+                                    className={`details-action-btn glass-secondary watched-btn ${isWatched ? 'active' : ''}`}
                                     onClick={handleToggleWatched}
                                     title={isWatched ? "Remove from Watched" : "Mark as Watched"}
                                     aria-label={isWatched ? "Remove from Watched" : "Mark as Watched"}
                                 >
-                                    <Eye size={20} color={isWatched ? "#4cd964" : "currentColor"} />
+                                    <Eye aria-hidden="true" size={20} color={isWatched ? "#4cd964" : "currentColor"} />
                                 </button>
                             )}
 
                             <div className="add-to-list-wrapper" ref={dropdownRef}>
                                 <button 
-                                    className={`details-action-btn add-list-btn ${inAnyList ? 'active' : ''}`}
+                                    className={`details-action-btn glass-secondary add-list-btn ${inAnyList ? 'active' : ''}`}
                                     onClick={() => setShowListDropdown(!showListDropdown)}
                                     title="Add to List"
                                     aria-label="Add to List"
@@ -516,7 +509,7 @@ const TvDetails = () => {
                                 </button>
 
                                 <button 
-                                    className="details-action-btn" 
+                                    className="details-action-btn glass-secondary"
                                     onClick={() => document.getElementById('episodes')?.scrollIntoView({ behavior: 'smooth' })}
                                     title="View Episodes"
                                     aria-label="View Episodes"
@@ -584,7 +577,7 @@ const TvDetails = () => {
                                 title="Insights"
                                 aria-label="Open Insights"
                             >
-                                <Info size={14} />
+                                <Info aria-hidden="true" size={14} />
                             </button>
                         </div>
                         <div className="director-synopsis-group">
@@ -790,7 +783,7 @@ const TvDetails = () => {
                                     onClick={() => episodeSlider.scroll(-1)}
                                     aria-label="Scroll episodes left"
                                 >
-                                    <ChevronLeft size={16} />
+                                    <ChevronLeft aria-hidden="true" size={16} />
                                 </button>
                                 <button 
                                     type="button" 
@@ -799,13 +792,15 @@ const TvDetails = () => {
                                     onClick={() => episodeSlider.scroll(1)}
                                     aria-label="Scroll episodes right"
                                 >
-                                    <ChevronRight size={16} />
+                                    <ChevronRight aria-hidden="true" size={16} />
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    <div className="episode-list" ref={episodeSlider.ref}>
+                    <div className="episode-list" ref={episodeSlider.ref}
+                        data-scroll-left={episodeSlider.edges.left || undefined}
+                        data-scroll-right={episodeSlider.edges.right || undefined}>
                         {isLoadingEpisodes ? (
                             <p style={{ width: '100%', textAlign: 'center', color: 'var(--muted)', padding: '40px 0', flexShrink: 0 }}>Loading episodes...</p>
                         ) : episodes.length > 0 ? (
@@ -893,7 +888,7 @@ const TvDetails = () => {
                                     onClick={() => castSlider.scroll(-1)}
                                     aria-label="Scroll cast left"
                                 >
-                                    <ChevronLeft size={16} />
+                                    <ChevronLeft aria-hidden="true" size={16} />
                                 </button>
                                 <button 
                                     type="button" 
@@ -902,12 +897,14 @@ const TvDetails = () => {
                                     onClick={() => castSlider.scroll(1)}
                                     aria-label="Scroll cast right"
                                 >
-                                    <ChevronRight size={16} />
+                                    <ChevronRight aria-hidden="true" size={16} />
                                 </button>
                             </div>
                         </div>
                         <div className="cast-slider-wrapper">
-                            <div className="cast-slider" ref={castSlider.ref}>
+                            <div className="cast-slider" ref={castSlider.ref}
+                                data-scroll-left={castSlider.edges.left || undefined}
+                                data-scroll-right={castSlider.edges.right || undefined}>
                                 {cast.map((person) => <CastCard key={person.id} person={person} />)}
                             </div>
                         </div>
@@ -926,7 +923,7 @@ const TvDetails = () => {
                                     onClick={() => similarSlider.scroll(-1)}
                                     aria-label="Scroll similar shows left"
                                 >
-                                    <ChevronLeft size={16} />
+                                    <ChevronLeft aria-hidden="true" size={16} />
                                 </button>
                                 <button 
                                     type="button" 
@@ -935,12 +932,14 @@ const TvDetails = () => {
                                     onClick={() => similarSlider.scroll(1)}
                                     aria-label="Scroll similar shows right"
                                 >
-                                    <ChevronRight size={16} />
+                                    <ChevronRight aria-hidden="true" size={16} />
                                 </button>
                             </div>
                         </div>
                         <div className="similar-slider-wrapper">
-                            <div className="similar-slider" ref={similarSlider.ref}>
+                            <div className="similar-slider" ref={similarSlider.ref}
+                                data-scroll-left={similarSlider.edges.left || undefined}
+                                data-scroll-right={similarSlider.edges.right || undefined}>
                                 {similarTv.map((similar) => (
                                     <MediaCard
                                         key={similar.id} 
@@ -1071,13 +1070,14 @@ const TvDetails = () => {
                 >
                     <div className="trailer-modal-container" onClick={(e) => e.stopPropagation()}>
                         <div className="trailer-modal-header">
+                            <span className="trailer-modal-title">{selectedTrailer.name || "Trailer"}</span>
                             <button 
                                 type="button" 
                                 className="trailer-modal-close-btn" 
                                 onClick={() => setSelectedTrailer(null)}
                                 aria-label="Close trailer modal"
                             >
-                                <Close size={20} />
+                                <Close aria-hidden="true" size={20} />
                             </button>
                         </div>
                         <div className="trailer-modal-content">

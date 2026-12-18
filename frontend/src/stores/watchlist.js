@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import toast from "react-hot-toast";
 import { getWatchlist, addToWatchlist, removeFromWatchlist } from "../utils/watchlist";
 
 export const useWatchlistStore = create((set, get) => ({
@@ -8,13 +9,14 @@ export const useWatchlistStore = create((set, get) => ({
         const id = Number(item.id);
         const inList = get().watchlist.some(i => i.id === id);
         
-        if (inList) {
-            removeFromWatchlist(id);
-        } else {
-            addToWatchlist(item, type);
+        const watchlist = inList ? removeFromWatchlist(id) : addToWatchlist(item, type);
+        if (!watchlist) {
+            toast.error("Could not update My Watchlist.");
+            return;
         }
-        
-        set({ watchlist: getWatchlist() });
+
+        set({ watchlist });
+        toast.success(inList ? "Removed from My Watchlist" : "Added to My Watchlist");
     },
     
     isItemInList: (id) => {

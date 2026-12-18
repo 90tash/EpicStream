@@ -1,7 +1,7 @@
 import { ChevronDown, Star, Mic } from "lucide-react";
-import Close from "@wonder-design/icons-react/icons/close";
-import FilterChevron from "@wonder-design/icons-react/icons/chevron-down";
-import Search from "@wonder-design/icons-react/icons/search";
+import { XIcon as Close } from "@phosphor-icons/react/dist/csr/X";
+import { CaretDownIcon as FilterChevron } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 import { useEffect, useState, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -276,7 +276,7 @@ const SearchPage = () => {
                         <div className="search-category" ref={categoryRef}>
                             <button type="button" onClick={() => setCategoryOpen((value) => !value)}>
                                 {category.label}
-                                <FilterChevron size={16} className={categoryOpen ? "open" : ""} />
+                                <FilterChevron aria-hidden="true" size={16} className={categoryOpen ? "open" : ""} />
                             </button>
                             {categoryOpen && (
                                 <div className="search-category-menu">
@@ -297,13 +297,13 @@ const SearchPage = () => {
                             )}
                         </div>
                         <button type="button" className="search-close" onClick={handleClose} aria-label="Close search">
-                            <Close size={22} />
+                            <Close aria-hidden="true" size={22} />
                         </button>
                     </div>
                 </div>
 
                 <label className={`search-input-wrap ${isListening ? "listening" : ""}`}>
-                    <Search size={20} />
+                    <Search aria-hidden="true" size={20} />
                     <input
                         type="text"
                         value={searchTerm}

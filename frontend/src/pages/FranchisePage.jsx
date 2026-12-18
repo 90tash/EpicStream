@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Bookmark, Layers, Search } from 'lucide-react';
+import toast from 'react-hot-toast';
 import ListModal from '../components/ListModal';
 import MediaCard from '../components/MediaCard';
 import CardCue from '../components/CardCue';
@@ -167,11 +168,13 @@ export default function FranchisePage() {
     };
 
     const toggleSaved = () => {
-        const next = saved.includes(slug) ? saved.filter((entry) => entry !== slug) : [...saved, slug];
+        const wasSaved = saved.includes(slug);
+        const next = wasSaved ? saved.filter((entry) => entry !== slug) : [...saved, slug];
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
             setSaved(next);
             setSaveError(false);
+            toast.success(wasSaved ? "Removed from saved franchises" : "Franchise saved");
         } catch {
             setSaveError(true);
         }

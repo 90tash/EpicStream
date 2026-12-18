@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import Check from "@wonder-design/icons-react/icons/check";
+import { CheckIcon as Check } from "@phosphor-icons/react/dist/csr/Check";
 import ListActionDialog from "./ListActionDialog";
 import { useWatchlistStore } from "../stores/watchlist";
 import { useCustomListsStore } from "../stores/customLists";
@@ -51,11 +51,7 @@ const ListModal = ({ item, anchorRect, onClose }) => {
         }
     }, [anchorRect]);
 
-    const handleCreateList = (name) => {
-        const result = createList(name);
-        if (result.success) toggleItemInList(result.list.id, item, type);
-        return result;
-    };
+    const handleCreateList = (name) => createList(name, { item, type });
 
     const containerStyle = anchorRect 
         ? { display: 'block', zIndex: 99999, background: 'transparent', backdropFilter: 'none' }
@@ -75,7 +71,7 @@ const ListModal = ({ item, anchorRect, onClose }) => {
                             onClick={() => toggleItemInList("watchlist", item, type)}
                         >
                             <span className="season-option-text">My Watchlist</span>
-                            {inWatchlist && <Check size={16} className="active-tick" />}
+                            {inWatchlist && <Check aria-hidden="true" size={16} className="active-tick" />}
                         </button>
 
                         {customLists.map(list => (
@@ -85,7 +81,7 @@ const ListModal = ({ item, anchorRect, onClose }) => {
                                 onClick={() => toggleItemInList(list.id, item, type)}
                             >
                                 <span className="season-option-text">{list.name}</span>
-                                {activeLists.includes(list.id) && <Check size={16} className="active-tick" />}
+                                {activeLists.includes(list.id) && <Check aria-hidden="true" size={16} className="active-tick" />}
                             </button>
                         ))}
                     </div>

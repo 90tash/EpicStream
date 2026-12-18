@@ -544,12 +544,6 @@
     pointer-events: none;
 }
 
-.details-action-btn:hover {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.24);
-    color: var(--accent);
-}
-
 .details-action-btn:active {
     transform: scale(0.94) !important;
     transition-duration: 0.1s;
@@ -567,7 +561,6 @@
 .details-action-btn.watched-btn.active:hover {
     color: #4cd964;
     border-color: rgba(76, 217, 100, 0.5);
-    background: rgba(76, 217, 100, 0.1);
 }
 
 .details-action-group {
@@ -1205,8 +1198,6 @@
     -webkit-overflow-scrolling: touch;
     width: 100%;
     scroll-snap-type: x mandatory;
-    mask-image: linear-gradient(to right, black 0%, black calc(100% - clamp(24px, 4vw, 70px)), transparent 100%);
-    -webkit-mask-image: linear-gradient(to right, black 0%, black calc(100% - clamp(24px, 4vw, 70px)), transparent 100%);
 }
 
 .cast-slider::-webkit-scrollbar {
@@ -1321,8 +1312,6 @@
     -webkit-overflow-scrolling: touch;
     width: 100%;
     scroll-snap-type: x mandatory;
-    mask-image: linear-gradient(to right, black 0%, black calc(100% - clamp(24px, 4vw, 70px)), transparent 100%);
-    -webkit-mask-image: linear-gradient(to right, black 0%, black calc(100% - clamp(24px, 4vw, 70px)), transparent 100%);
 }
 
 .similar-slider::-webkit-scrollbar {
@@ -1579,6 +1568,9 @@
     .similar-section .section-header-with-arrows {
         margin-left: 0;
         margin-right: 16px;
+    }
+    .similar-section .similar-slider-wrapper {
+        padding-left: 0;
     }
     .episodes-header {
         display: flex;

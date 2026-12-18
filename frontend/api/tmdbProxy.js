@@ -10,20 +10,12 @@ const TMDB_BASE_URL = "https://api.themoviedb.org/3";
 const disallowedParams = new Set(["path", "api_key"]);
 
 const fetchWithCurl = async (url) => {
-    try {
-        console.log(`Curl fallback attempting: ${url}`);
-        const { stdout } = await execFileAsync("curl", [
-            "-k", "-s", "-L", url,
-            "-H", "Accept: application/json",
-            "-H", "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-        ]);
-        return JSON.parse(stdout);
-    } catch (error) {
-        console.error(`Curl fallback failed: ${error.message}`);
-        if (error.stdout) console.error(`Curl stdout: ${error.stdout}`);
-        if (error.stderr) console.error(`Curl stderr: ${error.stderr}`);
-        throw error;
-    }
+    const { stdout } = await execFileAsync("curl", [
+        "-k", "-s", "-L", url,
+        "-H", "Accept: application/json",
+        "-H", "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    ]);
+    return JSON.parse(stdout);
 };
 
 export const handleTmdbRequest = async (requestUrl, apiKey) => {
@@ -54,7 +46,6 @@ export const handleTmdbRequest = async (requestUrl, apiKey) => {
     });
 
     const finalUrl = url.toString();
-    console.log(`Fetching from TMDB: ${finalUrl}`);
 
     let lastError;
     for (let i = 0; i < 3; i++) {
@@ -96,8 +87,8 @@ export const handleTmdbRequest = async (requestUrl, apiKey) => {
             status: 200,
             body,
         };
-    } catch (fallbackError) {
-        console.error("All fetch attempts and curl fallback failed.", fallbackError);
+    } catch {
+        console.error("All fetch attempts and curl fallback failed.");
         throw lastError;
     }
 };

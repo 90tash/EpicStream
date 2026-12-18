@@ -34,77 +34,35 @@
     border-bottom: 0;
 }
 
-.management-row-actions,
-.management-dialog-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.management-button {
-    padding: 7px 10px;
-    border: 1px solid var(--line);
-    border-radius: 7px;
-    background: var(--panel-soft);
-    color: var(--text);
-    cursor: pointer;
-}
-
-.management-button:hover:not(:disabled) {
-    border-color: var(--text-muted);
-}
-
-.management-button:disabled {
-    opacity: 0.45;
-    cursor: default;
-}
-
-.management-button-primary {
-    background: var(--accent);
-    color: var(--bg);
-}
-
 .management-dialog-overlay,
 .management-dialog {
-    position: fixed;
     z-index: 100100;
 }
 
-.management-dialog-overlay {
+.warning-modal.management-dialog {
+    position: fixed;
     inset: 0;
-    background: rgb(0 0 0 / 70%);
-}
-
-.management-dialog {
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: min(420px, calc(100% - 32px));
+    margin: auto;
+    height: fit-content;
     max-height: calc(100dvh - 32px);
     overflow: auto;
-    padding: 20px;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    background: var(--panel);
     color: var(--text);
 }
 
-.management-dialog h2 {
-    margin-bottom: 8px;
-}
-
-.management-dialog p {
-    color: var(--text-muted);
+.management-dialog form {
+    width: 100%;
 }
 
 .management-dialog-field {
     display: grid;
     gap: 8px;
-    margin-top: 16px;
+    text-align: left;
+    font-size: 14px;
 }
 
 .management-dialog-field button {
     justify-self: start;
+    margin-top: 0;
 }
 
 .management-dialog input,
@@ -118,12 +76,34 @@
 }
 
 .management-dialog-actions {
-    justify-content: flex-end;
-    margin-top: 16px;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+}
+
+.management-dialog-field ~ .management-dialog-actions {
+    margin-top: 18px;
+}
+
+.management-dialog-actions .warning-cancel-link {
+    min-height: 28px;
+    margin-top: 0;
+}
+
+.management-dialog-actions button:disabled {
+    opacity: 0.45;
+    cursor: default;
 }
 
 .management-dialog-error {
     margin-top: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .management-dialog-overlay,
+    .warning-modal.management-dialog {
+        animation: none;
+    }
 }
 
 .server-catalog-search {

@@ -11,7 +11,7 @@ import { BlurFade } from "../../components/ui/blur-fade";
 import usePrefersReducedMotion from "../../hooks/usePrefersReducedMotion";
 import useTrailer from "../../hooks/useTrailer";
 import { formatMediaType, getMediaType, getRating, getTitle, getYear, getStatusLabel, getReleaseCountdownInfo, imageUrl, tmdbFetch, tmdbGetImages } from "../../utils/tmdb";
-import { addToHistory, getHistory, removeFromHistory } from "../../utils/history";
+import { addToHistory, getHistory, removeFromCurrentlyWatching } from "../../utils/history";
 import { useWatchlistStore } from "../../stores/watchlist";
 import "./homescreen.css";
 
@@ -280,6 +280,8 @@ const MovieRow = ({ row, openDetails, openWatch, onRemoveHistory, onAddToList, o
                     className={`browse-slider ${row.topTen ? "top-ten-slider" : ""}`}
                     ref={sliderRef}
                     onScroll={updateArrows}
+                    data-scroll-left={showLeftArrow || undefined}
+                    data-scroll-right={showRightArrow || undefined}
                 >
                     {items.map((item, index) => (
                         row.isHistory ? (
@@ -374,7 +376,7 @@ const HomeScreen = () => {
     };
 
     const handleRemoveFromHistory = (id) => {
-        removeFromHistory(id);
+        if (!removeFromCurrentlyWatching(id)) return;
         setContentRows(prev => {
             const next = [...prev];
             const historyRowIndex = next.findIndex(r => r.isHistory);
@@ -647,7 +649,7 @@ const HomeScreen = () => {
                             )}
                             <button
                                 type="button"
-                                className={`browse-action-btn add-list-btn ${heroInList ? "active" : ""}`}
+                                className={`browse-action-btn glass-secondary add-list-btn ${heroInList ? "active" : ""}`}
                                 onClick={() => toggleItem(heroContent, heroType)}
                                 title={heroInList ? "Remove from List" : "Add to List"}
                                 aria-label={heroInList ? "Remove from List" : "Add to List"}
@@ -656,7 +658,7 @@ const HomeScreen = () => {
                             </button>
                             <button
                                 type="button"
-                                className="browse-action-btn"
+                                className="browse-action-btn glass-secondary"
                                 onClick={() => openDetails(heroContent)}
                                 title="View details"
                                 aria-label="View details"

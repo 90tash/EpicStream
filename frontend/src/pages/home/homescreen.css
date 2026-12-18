@@ -222,16 +222,6 @@
     transition: color 200ms ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.browse-action-btn:hover {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.24);
-    color: var(--accent);
-}
-
-.browse-action-btn:hover svg {
-    color: var(--accent);
-}
-
 .browse-action-btn:active {
     transform: scale(0.94) !important;
     transition-duration: 0.1s;
@@ -633,8 +623,6 @@
     padding: 0 clamp(22px, 4vw, 84px) 12px 0;
     scrollbar-width: none;
     scroll-behavior: smooth;
-    mask-image: linear-gradient(to right, black 0%, black calc(100% - clamp(24px, 4vw, 70px)), transparent 100%);
-    -webkit-mask-image: linear-gradient(to right, black 0%, black calc(100% - clamp(24px, 4vw, 70px)), transparent 100%);
 }
 
 .browse-slider::-webkit-scrollbar {

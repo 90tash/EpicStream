@@ -13,6 +13,7 @@ export default function ListActionDialog({ action, listName = "", onClose, onSub
     const [error, setError] = useState("");
     const inputId = useId();
     const inputRef = useRef(null);
+    const cancelRef = useRef(null);
     const previousFocusRef = useRef(null);
     const deleting = action === "delete";
     const { title, button } = actions[action];
@@ -30,11 +31,17 @@ export default function ListActionDialog({ action, listName = "", onClose, onSub
     return (
         <Dialog.Root open onOpenChange={(open) => { if (!open) onClose(); }}>
             <Dialog.Portal>
-                <Dialog.Overlay className="management-dialog-overlay" />
+                <Dialog.Overlay className="warning-modal-overlay management-dialog-overlay" />
                 <Dialog.Content
-                    className="management-dialog"
+                    className="warning-modal management-dialog"
                     role={deleting ? "alertdialog" : "dialog"}
-                    onOpenAutoFocus={() => { previousFocusRef.current = document.activeElement; }}
+                    onOpenAutoFocus={(event) => {
+                        previousFocusRef.current = document.activeElement;
+                        if (deleting) {
+                            event.preventDefault();
+                            cancelRef.current?.focus();
+                        }
+                    }}
                     onCloseAutoFocus={(event) => {
                         if (previousFocusRef.current?.isConnected) {
                             event.preventDefault();
@@ -42,8 +49,8 @@ export default function ListActionDialog({ action, listName = "", onClose, onSub
                         }
                     }}
                 >
-                    <Dialog.Title>{title}</Dialog.Title>
-                    <Dialog.Description>
+                    <Dialog.Title className="warning-title">{title}</Dialog.Title>
+                    <Dialog.Description className="warning-description">
                         {deleting ? `“${listName}” and its saved items will be removed from My Lists.`
                             : "Choose a name of up to 50 characters."}
                     </Dialog.Description>
@@ -62,7 +69,7 @@ export default function ListActionDialog({ action, listName = "", onClose, onSub
                                     }}
                                 />
                                 {suggestName && (
-                                    <button type="button" className="management-button" onClick={() => {
+                                    <button type="button" className="warning-cancel-link" onClick={() => {
                                         setName(suggestName());
                                         setError("");
                                         inputRef.current?.focus();
@@ -72,10 +79,10 @@ export default function ListActionDialog({ action, listName = "", onClose, onSub
                         )}
                         {error && <p className="management-dialog-error" role="alert">{error}</p>}
                         <div className="management-dialog-actions">
-                            <Dialog.Close className="management-button">Cancel</Dialog.Close>
-                            <button type="submit" className="management-button management-button-primary" disabled={!deleting && !name.trim()}>
+                            <button type="submit" className="warning-btn-primary" disabled={!deleting && !name.trim()}>
                                 {button}
                             </button>
+                            <Dialog.Close ref={cancelRef} className="warning-cancel-link">Cancel</Dialog.Close>
                         </div>
                     </form>
                 </Dialog.Content>

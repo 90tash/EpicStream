@@ -62,6 +62,17 @@ button {
     color: inherit;
 }
 
+@media (hover: hover) {
+    :where(button, [role="button"]):not(:disabled, [aria-disabled="true"]):hover {
+        filter: brightness(1.12);
+    }
+
+    :where(button, [role="button"]):not(:disabled, [aria-disabled="true"]):hover:not(:focus-visible) {
+        outline: 1px solid rgb(160 160 160 / 38%);
+        outline-offset: -1px;
+    }
+}
+
 a {
     color: inherit;
 }
@@ -120,6 +131,24 @@ a {
 .back-btn-simple:hover {
     border-color: rgba(255, 255, 255, 0.4);
     color: var(--accent);
+}
+
+/* Horizontal rows fade only where content can still be scrolled into view. */
+:is([data-scroll-left], [data-scroll-right]) {
+    --scroll-edge-size: clamp(24px, 2.5vw, 40px);
+    --scroll-fade-left: 0px;
+    --scroll-fade-right: 0px;
+    --scroll-edge-mask: linear-gradient(to right, transparent, black var(--scroll-fade-left), black calc(100% - var(--scroll-fade-right)), transparent);
+    -webkit-mask-image: var(--scroll-edge-mask);
+    mask-image: var(--scroll-edge-mask);
+}
+
+[data-scroll-left] {
+    --scroll-fade-left: var(--scroll-edge-size);
+}
+
+[data-scroll-right] {
+    --scroll-fade-right: var(--scroll-edge-size);
 }
 
 /* --- Warning Alert Modal Dialog --- */
@@ -328,7 +357,6 @@ h1, h2, h3, h4, h5, h6 {
 .season-dropdown-trigger:hover,
 .custom-season-dropdown button:hover,
 .dropdown-options button:hover,
-.details-action-btn:hover,
 .details-group-btn:hover,
 .episode-card:hover,
 .episode-card.watched:hover {

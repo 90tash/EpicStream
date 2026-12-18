@@ -2,9 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Star, Plus, Film, Bookmark } from "lucide-react";
-import Play from "@wonder-design/icons-react/icons/play";
-import Info from "@wonder-design/icons-react/icons/info-circle";
-import Eye from "@wonder-design/icons-react/icons/eye";
+import { PlayIcon as Play } from "@phosphor-icons/react/dist/csr/Play";
+import { InfoIcon as Info } from "@phosphor-icons/react/dist/csr/Info";
+import { EyeIcon as Eye } from "@phosphor-icons/react/dist/csr/Eye";
 import toast from "react-hot-toast";
 import RankRibbon from "./RankRibbon";
 import { useCustomListsStore } from "../stores/customLists";
@@ -124,7 +124,7 @@ export default function MediaCard({ item, mediaType, position, rankLabel, classN
                         aria-label={isUpcoming ? "Watch Trailer" : "Play"}
                         onClick={handlePlay}
                     >
-                        <Play size={16} />
+                        <Play aria-hidden="true" size={16} />
                     </button>
                     <button
                         type="button"
@@ -132,7 +132,7 @@ export default function MediaCard({ item, mediaType, position, rankLabel, classN
                         title="Info"
                         onClick={(e) => { e.stopPropagation(); openDetails(item); }}
                     >
-                        <Info size={16} />
+                        <Info aria-hidden="true" size={16} />
                     </button>
                     {!isUpcoming && (
                         <button
@@ -143,7 +143,7 @@ export default function MediaCard({ item, mediaType, position, rankLabel, classN
                             aria-pressed={isWatched}
                             onClick={handleWatched}
                         >
-                            <Eye size={16} color={isWatched ? "#4cd964" : "currentColor"} />
+                            <Eye aria-hidden="true" size={16} color={isWatched ? "#4cd964" : "currentColor"} />
                         </button>
                     )}
                     <button
