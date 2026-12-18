@@ -2863,8 +2863,13 @@
 
 @media (max-width: 768px), (hover: none) and (pointer: coarse) {
     .server-ads-legend {
-        flex-direction: column;
-        gap: 4px;
+        display: block;
+    }
+
+    .server-ads-legend .server-ads-icon {
+        display: inline-block;
+        margin-inline-end: 8px;
+        vertical-align: middle;
     }
 }
 
