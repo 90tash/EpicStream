@@ -1000,7 +1000,7 @@ const WatchPage = () => {
                     }
                 }}
                 aria-label="Close player"
-                className={`watch-close-btn ${showOverlays ? "visible" : ""}`}
+                className={`watch-close-btn${showOverlays ? " visible" : ""}${selectedProvider === "viduki_multi" ? " watch-close-btn--middle-left" : ""}`}
             >
                 <Close aria-hidden="true" size={24} />
             </button>

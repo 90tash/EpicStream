@@ -63,11 +63,11 @@ button {
 }
 
 @media (hover: hover) {
-    :where(button, [role="button"]):not(:disabled, [aria-disabled="true"], .navbar-action, .my-list-item, :where(.season-dropdown-trigger, .season-option, .search-category button, .scroll-to-top, .management-dialog button)):hover {
+    :where(button, [role="button"]):not(:disabled, [aria-disabled="true"], .navbar-action, .my-list-item, .row-arrow, :where(.season-dropdown-trigger, .season-option, .search-category button, .scroll-to-top, .management-dialog button)):hover {
         filter: brightness(1.12);
     }
 
-    :where(button, [role="button"]):not(:disabled, [aria-disabled="true"], .navbar-action, .my-list-item, :where(.season-dropdown-trigger, .season-option, .search-category button, .scroll-to-top, .management-dialog button)):hover:not(:focus-visible) {
+    :where(button, [role="button"]):not(:disabled, [aria-disabled="true"], .navbar-action, .my-list-item, .row-arrow, :where(.season-dropdown-trigger, .season-option, .search-category button, .scroll-to-top, .management-dialog button)):hover:not(:focus-visible) {
         outline: 1px solid rgb(160 160 160 / 38%);
         outline-offset: -1px;
     }

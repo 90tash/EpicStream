@@ -1925,6 +1925,14 @@
     color: var(--accent);
 }
 
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+    .watch-close-btn.watch-close-btn--middle-left {
+        top: 50%;
+        left: max(12px, env(safe-area-inset-left));
+        transform: translateY(-50%);
+    }
+}
+
 /* Floating Center Controls Wrapper */
 .watch-controls-top {
     position: absolute;

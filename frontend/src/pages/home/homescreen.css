@@ -637,11 +637,38 @@
     align-items: center;
     justify-content: center;
     opacity: 0;
-    transition: all 0.25s ease;
+    transition: opacity 0.25s ease;
 }
 
-.slider-wrapper:hover .row-arrow {
+.slider-wrapper:hover .row-arrow,
+.row-arrow:focus-visible {
     opacity: 1;
+}
+
+.row-arrow::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: transparent;
+    transition: background-color 0.2s ease;
+}
+
+@media (hover: hover) {
+    .row-arrow:hover::before {
+        background-color: rgb(255 255 255 / 10%);
+    }
+}
+
+.row-arrow:focus-visible::before {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.row-arrow:focus-visible {
+    outline: none;
 }
 
 .row-arrow.right {
