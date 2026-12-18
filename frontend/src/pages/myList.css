@@ -183,7 +183,7 @@
     will-change: transform;
 }
 
-.my-list-item:active {
+.my-list-item:not(.editing):active {
     transform: scale(0.96) !important;
     transition-duration: 0.1s;
 }
@@ -200,7 +200,7 @@
     transition: box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
 }
 
-.my-list-item:hover .card-img-wrapper {
+.my-list-item:not(.editing):hover .card-img-wrapper {
     box-shadow: 0 16px 32px rgba(0, 0, 0, 0.6), 0 0 16px rgba(255, 255, 255, 0.06);
     border-color: rgba(255, 255, 255, 0.18);
 }
@@ -226,7 +226,7 @@
     text-overflow: ellipsis;
 }
 
-.my-list-item:hover .my-list-title {
+.my-list-item:not(.editing):hover .my-list-title {
     color: var(--accent);
 }
 
@@ -796,7 +796,7 @@
 
 /* Edit Mode styling for grid items */
 .row-items-grid.grid-editing .my-list-item {
-    cursor: pointer;
+    cursor: default;
     animation: listWiggle 3.5s ease-in-out infinite;
 }
 

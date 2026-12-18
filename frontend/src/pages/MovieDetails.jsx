@@ -23,6 +23,29 @@ import { getOmdbDetails } from "../utils/omdb";
 import { getMdbListDetails } from "../utils/mdblist";
 import MediaInsightsModal from "../components/MediaInsightsModal";
 
+function getDistributorLogos(companies) {
+    const seenNames = new Set();
+    const seenPaths = new Set();
+    const logos = [];
+
+    for (const company of companies) {
+        if (!company.logo_path || !isMajorStudio(company.name)) continue;
+
+        const name = company.name.trim().toLowerCase().replace(/\s+/g, " ");
+        // Regional Skydance Animation entries share the same branding.
+        const brand = /^skydance animation\b/.test(name) ? "skydance animation" : name;
+        const duplicate = seenNames.has(brand) || seenPaths.has(company.logo_path);
+        seenNames.add(brand);
+        seenPaths.add(company.logo_path);
+        if (duplicate) continue;
+
+        logos.push(company);
+        if (logos.length === 4) break;
+    }
+
+    return logos;
+}
+
 const formatRuntime = (runtime) => {
     if (!runtime) return "N/A";
     const hours = Math.floor(runtime / 60);
@@ -325,9 +348,7 @@ const MovieDetails = () => {
     const activeLists = getListsForItem(movie.id);
     const inAnyList = activeLists.length > 0;
     const inList = isItemInList(movie.id);
-    const distributorLogos = (movie.production_companies || [])
-        .filter(company => Boolean(company.logo_path) && isMajorStudio(company.name))
-        .slice(0, 4);
+    const distributorLogos = getDistributorLogos(movie.production_companies || []);
 
     const handleCreateList = (name) => createList(name, { item: movie, type: "movie" });
 

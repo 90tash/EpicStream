@@ -44,6 +44,7 @@ const MyListPage = () => {
     const [listDialog, setListDialog] = useState(null);
     const [expandedListId, setExpandedListId] = useState(null);
     const [isEditingList, setIsEditingList] = useState(false);
+    const ItemCard = isEditingList ? "div" : "button";
     const [isReordering, setIsReordering] = useState(false);
     const [currentlyWatching, setCurrentlyWatching] = useState([]);
 
@@ -62,6 +63,16 @@ const MyListPage = () => {
 
     const handleItemClick = (item) => {
         navigate(`/${item.type}/${item.id}`, { state: { movie: item } });
+    };
+
+    const handleRemoveItem = (listId, item) => {
+        if (listId === "currently_watching") {
+            if (removeFromCurrentlyWatching(item.id)) {
+                setCurrentlyWatching(getHistory());
+            }
+            return;
+        }
+        toggleItemInList(listId, item, item.type);
     };
 
     const submitListAction = (name) => {
@@ -254,24 +265,11 @@ const MyListPage = () => {
                                         ) : (
                                             <div className={`row-items-grid ${isEditingList ? 'grid-editing' : ''}`}>
                                                 {list.items.map((item) => (
-                                                    <button
-                                                        type="button"
+                                                    <ItemCard
+                                                        type={isEditingList ? undefined : "button"}
                                                         key={item.id + item.type} 
                                                         className={`my-list-item card-interaction${isEditingList ? " editing" : ""}`}
-                                                        aria-label={isEditingList ? `Remove ${item.title} from list` : undefined}
-                                                        onClick={() => {
-                                                            if (isEditingList) {
-                                                                if (list.id === "currently_watching") {
-                                                                    if (removeFromCurrentlyWatching(item.id)) {
-                                                                        setCurrentlyWatching(getHistory());
-                                                                    }
-                                                                } else {
-                                                                    toggleItemInList(list.id, item, item.type);
-                                                                }
-                                                            } else {
-                                                                handleItemClick(item);
-                                                            }
-                                                        }}
+                                                        onClick={isEditingList ? undefined : () => handleItemClick(item)}
                                                     >
                                                         <span className="card-img-wrapper card-artwork">
                                                             <img 
@@ -280,13 +278,18 @@ const MyListPage = () => {
                                                                 loading="lazy"
                                                             />
                                                             {isEditingList ? (
-                                                                <span className="remove-item-badge" aria-hidden="true">
+                                                                <button
+                                                                    type="button"
+                                                                    className="remove-item-badge"
+                                                                    aria-label={`Remove ${item.title} from ${list.name}`}
+                                                                    onClick={() => handleRemoveItem(list.id, item)}
+                                                                >
                                                                     <Close aria-hidden="true" size={14} />
-                                                                </span>
+                                                                </button>
                                                             ) : <CardCue />}
                                                         </span>
                                                         <span className="my-list-title">{item.title}</span>
-                                                    </button>
+                                                    </ItemCard>
                                                 ))}
                                             </div>
                                         )}
