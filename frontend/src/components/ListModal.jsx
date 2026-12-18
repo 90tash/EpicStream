@@ -5,6 +5,8 @@ import { useWatchlistStore } from "../stores/watchlist";
 import { useCustomListsStore } from "../stores/customLists";
 import { getMediaType } from "../utils/tmdb";
 
+const SCROLL_DISMISS_DISTANCE = 48;
+
 const ListModal = ({ item, anchorRect, onClose }) => {
     const { customLists, toggleItemInList, getListsForItem, createList } = useCustomListsStore();
     const itemId = item.id;
@@ -12,12 +14,14 @@ const ListModal = ({ item, anchorRect, onClose }) => {
 
     const [isCreatingList, setIsCreatingList] = useState(false);
     const menuRef = useRef(null);
+    const anchorScrollY = useRef(0);
 
     const type = item.media_type || getMediaType(item);
     const activeLists = getListsForItem(itemId);
 
     useEffect(() => {
         if (anchorRect && menuRef.current) {
+            anchorScrollY.current = window.scrollY;
             const menu = menuRef.current;
             const menuRect = menu.getBoundingClientRect();
             
@@ -50,6 +54,19 @@ const ListModal = ({ item, anchorRect, onClose }) => {
             menu.style.margin = '0';
         }
     }, [anchorRect]);
+
+    useEffect(() => {
+        if (!anchorRect || isCreatingList) return;
+
+        const dismissOnScroll = () => {
+            if (Math.abs(window.scrollY - anchorScrollY.current) >= SCROLL_DISMISS_DISTANCE) {
+                onClose();
+            }
+        };
+
+        window.addEventListener("scroll", dismissOnScroll, { passive: true });
+        return () => window.removeEventListener("scroll", dismissOnScroll);
+    }, [anchorRect, isCreatingList, onClose]);
 
     const handleCreateList = (name) => createList(name, { item, type });
 

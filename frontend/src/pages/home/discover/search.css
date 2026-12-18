@@ -116,7 +116,6 @@
     font-weight: 600;
 }
 
-.search-category > button:hover,
 .search-close:hover {
     border-color: rgba(255, 255, 255, 0.35);
     color: var(--accent);
@@ -168,10 +167,6 @@
     font-weight: 500;
     cursor: pointer;
     transition: all 0.2s ease;
-}
-
-.search-category-menu button:hover {
-    color: var(--accent);
 }
 
 .search-category-menu button.active {

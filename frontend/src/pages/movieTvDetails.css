@@ -736,11 +736,6 @@
     text-align: left;
 }
 
-.season-dropdown-trigger:hover {
-    border-color: rgba(255, 255, 255, 0.3);
-    color: var(--accent);
-}
-
 .season-dropdown-menu {
     position: absolute;
     top: calc(100% + 8px);
@@ -803,18 +798,12 @@
     margin-right: 8px;
 }
 
-.season-option:hover,
 .season-option.active {
-    background: transparent;
     color: var(--accent);
 }
 
 .lists-menu .season-option.active {
     color: #94a3b8;
-}
-
-.lists-menu .season-option.active:hover {
-    color: var(--accent);
 }
 
 .active-dot {
@@ -838,6 +827,24 @@
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+
+@media (width > 600px) {
+    .episode-list:is([data-scroll-top], [data-scroll-bottom]) {
+        --episode-fade-top: 0px;
+        --episode-fade-bottom: 0px;
+        --episode-edge-mask: linear-gradient(to bottom, transparent, black var(--episode-fade-top), black calc(100% - var(--episode-fade-bottom)), transparent);
+        -webkit-mask-image: var(--episode-edge-mask);
+        mask-image: var(--episode-edge-mask);
+    }
+
+    .episode-list[data-scroll-top] {
+        --episode-fade-top: 24px;
+    }
+
+    .episode-list[data-scroll-bottom] {
+        --episode-fade-bottom: 24px;
+    }
 }
 
 .episode-list::-webkit-scrollbar {
@@ -2245,6 +2252,10 @@
     border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
     border-radius: 0 !important;
     margin: 0 !important;
+}
+
+.lists-menu .dropdown-options .season-option:first-child {
+    border-radius: 10px 10px 0 0 !important;
 }
 
 .lists-menu .dropdown-options .season-option:last-child {

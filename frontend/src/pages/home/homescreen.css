@@ -517,7 +517,7 @@
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: background-color 0.2s ease, color 0.2s ease;
     animation: fadeInScale 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
@@ -530,12 +530,6 @@
         opacity: 1;
         transform: scale(1) translateY(0);
     }
-}
-
-.scroll-to-top:hover {
-    border-color: rgba(255, 255, 255, 0.4);
-    color: var(--accent);
-    transform: scale(1.1);
 }
 
 .scroll-to-top svg {

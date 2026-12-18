@@ -183,7 +183,7 @@ const TvDetails = () => {
     const [episodes, setEpisodes] = useState([]);
     const [isLoadingEpisodes, setIsLoadingEpisodes] = useState(false);
     const [watchedEpisodes, setWatchedEpisodes] = useState({});
-    const episodeSlider = useScrollArrows(isLoadingEpisodes ? 0 : episodes.length, 0.75);
+    const episodeSlider = useScrollArrows(isLoadingEpisodes ? 0 : episodes.length, 0.75, { trackVertical: true });
 
     // Sync basic state from location
     useEffect(() => {
@@ -800,7 +800,9 @@ const TvDetails = () => {
 
                     <div className="episode-list" ref={episodeSlider.ref}
                         data-scroll-left={episodeSlider.edges.left || undefined}
-                        data-scroll-right={episodeSlider.edges.right || undefined}>
+                        data-scroll-right={episodeSlider.edges.right || undefined}
+                        data-scroll-top={episodeSlider.edges.top || undefined}
+                        data-scroll-bottom={episodeSlider.edges.bottom || undefined}>
                         {isLoadingEpisodes ? (
                             <p style={{ width: '100%', textAlign: 'center', color: 'var(--muted)', padding: '40px 0', flexShrink: 0 }}>Loading episodes...</p>
                         ) : episodes.length > 0 ? (

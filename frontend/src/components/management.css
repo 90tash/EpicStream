@@ -85,9 +85,12 @@
     margin-top: 18px;
 }
 
-.management-dialog-actions .warning-cancel-link {
+.management-dialog .warning-cancel-link {
     min-height: 28px;
     margin-top: 0;
+    padding-inline: 10px;
+    border-radius: 999px;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .management-dialog-actions button:disabled {
