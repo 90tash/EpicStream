@@ -1,4 +1,4 @@
-import { ChevronDown, Star, Mic } from "lucide-react";
+import { ChevronDown, Star, Mic, Play } from "lucide-react";
 import { XIcon as Close } from "@phosphor-icons/react/dist/csr/X";
 import { CaretDownIcon as FilterChevron } from "@phosphor-icons/react/dist/csr/CaretDown";
 import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
@@ -376,6 +376,7 @@ const SearchPage = () => {
                                                 <div className="search-expanded-actions">
                                                     {getMediaType(result) !== "person" && (
                                                         <button type="button" className="mini-play" onClick={(e) => handlePlay(e, result)}>
+                                                            <Play size={14} fill="currentColor" aria-hidden="true" />
                                                             Play
                                                         </button>
                                                     )}
