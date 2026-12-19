@@ -2851,26 +2851,16 @@
 
 .server-ads-legend {
     display: flex;
-    align-items: flex-start;
+    flex-direction: column;
+    align-items: center;
     flex-shrink: 0;
-    gap: 8px;
+    gap: 4px;
     padding: 8px 10px;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     color: rgba(255, 255, 255, 0.8);
     font-size: 12px;
     line-height: 1.4;
-}
-
-@media (max-width: 768px), (hover: none) and (pointer: coarse) {
-    .server-ads-legend {
-        display: block;
-    }
-
-    .server-ads-legend .server-ads-icon {
-        display: inline-block;
-        margin-inline-end: 8px;
-        vertical-align: middle;
-    }
+    text-align: center;
 }
 
 /* =========================================================================

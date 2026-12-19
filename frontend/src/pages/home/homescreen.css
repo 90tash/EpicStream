@@ -1085,8 +1085,12 @@
     }
 
     .browse-main {
-        margin-top: -20px;
+        margin-top: -8px;
         padding-bottom: 40px;
+    }
+
+    .browse-hero:has(.hero-pagination-container) + .browse-main {
+        margin-top: 8px;
     }
 
     .browse-row {
